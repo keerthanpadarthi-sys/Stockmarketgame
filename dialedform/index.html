@@ -83,11 +83,35 @@ footer .wrap{padding-block:18px}
 .soon li{display:flex;align-items:center;gap:8px;border:1px dashed #3A4354;color:var(--mute);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:550}
 .soon ul{display:flex;flex-wrap:wrap;gap:8px}.soon li svg{width:18px}
 
-/* more sports */
-.more{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:18px}
-.mini{border-radius:20px;display:flex;flex-direction:column}.mini .art{background:#1A1F29;overflow:hidden;width:100%}.mini svg{overflow:visible}.mini .cap{padding:12px 14px 16px}.mini b{font-size:19px}
-@media(max-width:900px){.more{grid-template-columns:repeat(6,minmax(0,1fr))}.mini{grid-column:span 2}.mini:nth-child(n+4){grid-column:span 3}.mini:nth-child(n+4) svg{height:190px}}
-@media(max-width:560px){.more{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mini,.mini:nth-child(n+4){grid-column:auto}.mini:last-child{grid-column:span 2}.sport.mini .art{height:auto;display:block}.mini:last-child svg{height:170px}.mini:nth-child(4) svg{height:auto}}
+/* sports: one size for every sport */
+.sports{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.sport{display:flex;flex-direction:column;width:100%;height:100%;border-radius:20px}
+.sport .art{display:block;background:#1A1F29;overflow:hidden}
+.sport .art svg{display:block;width:100%;transition:transform .35s cubic-bezier(.2,.8,.3,1);transform-origin:50% 90%}
+.sport:hover .art svg{transform:scale(1.05)}
+.sport .cap{padding:14px 16px 18px;gap:10px;align-items:flex-start}
+.sport b{font-size:clamp(18px,1.9vw,22px)}
+.sport .mute{display:block;font-size:14px;line-height:1.4;margin-top:3px}
+.sport .go{width:32px;height:32px}.sport .go svg{width:15px}
+.sport.next{border:2px dashed #3A4354;color:var(--mute);background:none}.sport.next:hover{transform:none;border-color:#3A4354}.sport.next .art{background:none}.sport.next:hover .art svg{transform:none}
+@media(max-width:860px){.sports{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:560px){.sport .cap{padding:12px 12px 14px}.sport .go{display:none}}
+
+/* account */
+.acc{min-height:44px;min-width:44px;padding:0 16px;border-radius:99px;background:var(--up);font-weight:650;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.acc:hover{background:var(--line)}.acc svg{width:18px;flex:none}.acc.in{padding:0;width:44px;background:var(--lime);color:#12160A;font-weight:750}
+@media(max-width:480px){.acc:not(.in){padding:0}.acc span{display:none}.pro{padding:0 13px;font-size:15px}}
+@media(max-width:360px){header .wrap{gap:8px}.logo svg{display:none}.pro{padding:0 10px;font-size:14px}nav button{padding:0 8px;font-size:15px}}
+.save{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:12px;font-size:15px;color:var(--mute);min-height:44px}
+.save .link{margin:0}.save .dot{color:var(--ink);display:flex;gap:8px;align-items:center}.save .dot svg{width:16px;color:var(--lime)}
+.join{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;margin-bottom:18px}.join>div{flex:1 1 300px}.join .bar{margin:0}
+.join h2{margin-bottom:4px}
+.did{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;padding:0 14px 0 10px;border-radius:12px;background:var(--up);font-weight:600;font-size:15px}
+.did i{width:22px;height:22px;border-radius:7px;border:2px solid #566075;display:grid;place-items:center;color:var(--bg)}.did i svg{width:14px;opacity:0}
+.did[aria-pressed=true] i{background:var(--lime);border-color:var(--lime)}.did[aria-pressed=true] i svg{opacity:1}.did:hover{background:var(--line)}
+.paused .did{display:none}
+.log3 li{display:flex;gap:6px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.log3 li:last-child{border:0}
+.log3 span{overflow-wrap:anywhere}.log3 div{display:flex;gap:18px;flex:none}
 
 /* intake */
 .find,.pick select{width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1.5px solid #475166;background:var(--card);color:var(--ink);font:inherit;margin-bottom:10px}
@@ -235,7 +259,6 @@ dialog[open]{animation:up .3s}
 
 @media(max-width:820px){.two,.diag,.plan{grid-template-columns:minmax(0,1fr)}.stage>svg{max-height:380px}}
 @media(max-width:560px){
- .sports{gap:14px}.sport .art{height:200px;overflow:hidden;display:grid;align-items:center}
  .bar .btn{flex:1}.two.tiers{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop{animation:none!important;transition:none!important}}
@@ -248,6 +271,7 @@ dialog[open]{animation:up .3s}
     <button data-tab="coach"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="4" r="2.4"/><path d="M10 7v6m0 0-4 5m4-5 4 5M4 9l6-1 6-3"/></svg>Coach</button>
     <button data-tab="progress"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 15 5-6 4 3 7-8"/></svg>Progress log</button>
   </nav>
+  <button class="acc" id="me" hidden></button>
   <button class="pro" id="pro">$10.99/mo Pro</button>
 </div></header>
 <main class="wrap" id="view"></main>
@@ -256,10 +280,15 @@ dialog[open]{animation:up .3s}
 <dialog id="pricing" aria-labelledby="pt">
   <div class="hd" style="margin-bottom:18px"><h2 id="pt" style="font-size:28px">Simple pricing</h2><button class="x" id="close" aria-label="Close pricing"><svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m3 3 12 12M15 3 3 15"/></svg></button></div>
   <div class="two tiers">
-    <div class="tier"><h3>Free</h3><p class="price">$0</p><ul data-ticks="2 guided captures a month|Basic camera guides"></ul><button class="btn" id="stay" style="background:var(--up)">Stay on Free</button></div>
-    <div class="tier p"><h3>Pro</h3><p class="price">$10.99<small>/mo</small></p><ul data-ticks="25 AI video breakdowns a month|Full drill library|Constraint-aware chat|Progress tracking"></ul><button class="btn" id="buy">Try Pro in this demo</button></div>
+    <div class="tier"><h3>Free</h3><p class="price">$0</p><ul data-ticks="2 guided captures a month|Basic camera guides|Saved progress log"></ul><button class="btn" id="stay" style="background:var(--up)">Stay on Free</button></div>
+    <div class="tier p"><h3>Pro</h3><p class="price">$10.99<small>/mo</small></p><ul data-ticks="25 AI video breakdowns a month|Full drill library|Constraint-aware chat"></ul><button class="btn" id="buy">Try Pro in this demo</button></div>
   </div>
   <p class="note" style="margin-top:16px">Fair-use cap keeps coaching affordable vs. $14.99–$15.99 single-sport apps.</p>
+</dialog>
+
+<dialog id="acct" aria-labelledby="at" style="max-width:460px">
+  <div class="hd" style="margin-bottom:12px"><h2 id="at" style="font-size:26px">Your account</h2><button class="x" data-shut aria-label="Close account"><svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m3 3 12 12M15 3 3 15"/></svg></button></div>
+  <div id="acctBody"></div>
 </dialog>
 
 <script>
@@ -270,6 +299,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LIME='#B7F34D',AMBER='#F59E0B';
 const ICON={
   arrow:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>',
+  user:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="6.500" r="3.8"/><path d="M2.500 18c.8-4 3.700-5.500 7.500-5.500s6.700 1.500 7.500 5.500"/></svg>',
   tick:'<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9.5 4 4 8-9"/></svg>',
   play:'<svg viewBox="0 0 18 18" fill="currentColor"><path d="M4 2.5v13a1 1 0 0 0 1.5.8l10-6.5a1 1 0 0 0 0-1.6l-10-6.5A1 1 0 0 0 4 2.5Z"/></svg>',
   pause:'<svg viewBox="0 0 18 18" fill="currentColor"><rect x="3" y="2" width="4.5" height="14" rx="1.5"/><rect x="10.5" y="2" width="4.5" height="14" rx="1.5"/></svg>',
@@ -587,8 +617,8 @@ const LIB={
 };
 for(const[k,v]of Object.entries(GYMLIB))for(const n of v.split('|'))if(!LIB.gym.some(x=>x[0]===n))LIB.gym.push([n,k]);
 const SPORTS={
- ball:{n:'Basketball',card:'Basketball Shooting & Skills',d:'Any shot, handle, pass or stop',q:'What’s going wrong in your game?',s:'Shot or skill',ph:'Type any shot or move'},
- gym:{n:'Gym',card:'Gym Lifting',d:'Any exercise, machine or free weight',q:'What isn’t working in the gym?',s:'Exercise',ph:'Type any exercise'},
+ ball:{n:'Basketball',d:'Any shot, handle or pass',q:'What’s going wrong in your game?',s:'Shot or skill',ph:'Type any shot or move',rig:'shot',at:2},
+ gym:{n:'Gym',d:'Any exercise or machine',q:'What isn’t working in the gym?',s:'Exercise',ph:'Type any exercise',rig:'hammer',at:1.5},
  golf:{n:'Golf',d:'Drives, chips and putts',q:'What’s going wrong with your golf?',s:'Shot',ph:'Type any golf shot',rig:'golf',at:1},
  football:{n:'Football',d:'Throw, catch, kick, sprint',q:'What’s going wrong on the field?',s:'Skill',ph:'Type any football skill',rig:'throw',at:.9},
  baseball:{n:'Baseball',d:'Hit, pitch and field',q:'What’s going wrong at the ballpark?',s:'Skill',ph:'Type any baseball skill',rig:'bat',at:0},
@@ -653,7 +683,7 @@ function adaptFor(c,k){
 }
 
 /* ----------------------------------------------------------------- state */
-const S={v:2,tab:'coach',step:1,max:1,sport:'ball',skill:0,q:'',custom:'',motion:'',prob:'side',other:'',adapt:[],held:[],paused:false,log:[],pro:false,chart:'ball'};
+const S={v:2,tab:'coach',step:1,max:1,sport:'ball',skill:0,q:'',custom:'',motion:'',prob:'side',other:'',adapt:[],held:[],paused:false,log:[],pro:false,chart:'ball',rec:'',filter:'all',example:false};
 let clip=null, raf=0, run=0, busy=false;
 const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const motion=()=>S.custom?classify(S.sport,S.custom)||S.motion:LIB[S.sport][S.skill][1];
@@ -895,15 +925,23 @@ function brief(){
 }
 const SAFE={urgent:['Stop training now. Chest pain or tightness, fainting, dizziness and trouble breathing are not form problems, and this app can’t assess them.','If it is severe, sudden or not going away, call your local emergency number now. Otherwise contact a healthcare provider before you train again.'],
   pain:['Because you’re describing pain or an injury, I won’t suggest a workaround. Changing your mechanics around it could put more stress on the area.','Pause full-volume training for now, and check in with a coach, athletic trainer or healthcare provider before you go back to these drills.']};
+// Quiet backdrops behind each sport's figure. Floor line is y=352.
+const FLOOR='<path d="M-60 352H420V380H-60Z" fill="#232A36"/>',ln=(d,w=6,c='#39424F')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const net=(x0,x1,y0,y1,n,m)=>ln(Array.from({length:n+1},(_,i)=>{const x=x0+(x1-x0)*i/n;return`M${x} ${y0}V${y1}`}).join('')+Array.from({length:m+1},(_,i)=>{const y=y0+(y1-y0)*i/m;return`M${x0} ${y}H${x1}`}).join(''),2,'#2F3746');
+const SCENE={
+ ball:ln('M378 352V40',9)+ln('M352 72H378',6)+ln('M350 6V92',7,'#C9D1DE')+ln('M296 78H346',6,'#E8803A')+ln('m300 82 9 38h24l9-38M314 82l4 38m10-38-4 38M304 100h34',2,'#8D97A8'),
+ gym:ln('M262 352V190M384 352V190',8)+[222,290].map(y=>ln(`M250 ${y}H396`,7)+[286,360].map(x=>`<g fill="#475166"><rect x="${x-26}" y="${y-32}" width="16" height="28" rx="4"/><rect x="${x+10}" y="${y-32}" width="16" height="28" rx="4"/><rect x="${x-12}" y="${y-22}" width="24" height="7"/></g>`).join('')).join(''),
+ golf:'<ellipse cx="336" cy="353" rx="26" ry="5" fill="#0D0F14"/>'+ln('M336 352V150',5,'#8D97A8')+'<path d="M338 150 384 168 338 188Z" fill="#B7F34D"/>',
+ football:ln('M330 352V236M276 236H384M276 236V60M384 236V60',7),
+ baseball:ln('M-60 262H420',5,'#2B3443')+ln('M-60 262V352M60 262V352M180 262V352M300 262V352',3,'#232B38')+ln('M368 352V40',6),
+ tennis:net(292,420,262,352,9,5)+ln('M292 352V256M292 258H420',6,'#8D97A8'),
+ soccer:net(296,420,190,352,8,9)+ln('M294 352V186H420',8,'#8D97A8'),
+ cricket:ln('M-60 352H420',4,'#2B3443')+ln('M140 352V170M180 352V170M220 352V170',11,'#475166')+ln('M138 160H176M184 160H222',7,'#566075')+'<circle cx="282" cy="334" r="16" fill="#475166"/>'+ln('M271 322Q284 334 293 346',2,'#161A22')};
 const VIEWS={
  1:()=>{
-  const court=`<path d="M0 0H600V340H0Z" fill="#1A1F29"/><circle cx="420" cy="420" r="250" fill="none" stroke="#2B3443" stroke-width="5"/><path d="M0 318H600V340H0Z" fill="#232A36"/><path d="M548 0V340" stroke="#39424F" stroke-width="12"/><path d="M497 44V126" stroke="#E6EAF1" stroke-width="7" stroke-linecap="round"/><path d="M497 112H548" stroke="#566075" stroke-width="7"/><path d="M436 114H494" stroke="#E8803A" stroke-width="6" stroke-linecap="round"/><path d="m440 118 10 44h30l10-44M452 118l10 44m16-44-10 44M444 134h44M448 149h36" stroke="#C9D1DE" stroke-width="2" fill="none"/><path d="M286 44Q392-30 464 100" stroke="${LIME}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/>`;
-  const gym=`<path d="M0 0H600V340H0Z" fill="#1A1F29"/><path d="M0 318H600V340H0Z" fill="#232A36"/><path d="M392 150V318M560 150V318" stroke="#39424F" stroke-width="10"/>${[190,250].map(y=>`<path d="M380 ${y}H572" stroke="#39424F" stroke-width="8"/>`+[410,464,518].map(x=>`<g fill="#475166"><rect x="${x-19}" y="${y-28}" width="13" height="24" rx="3"/><rect x="${x+7}" y="${y-28}" width="13" height="24" rx="3"/><rect x="${x-8}" y="${y-19}" width="17" height="6"/></g>`).join('')).join('')}`;
-  const card=(id,t,d,bg,f)=>`<button class="sport" data-sport="${id}"><span class="art"><svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bg}${f}</svg></span><span class="cap"><span><b>${t}</b><span class="mute">${d}</span></span><span class="go">${ICON.arrow}</span></span></button>`;
   return`<div class="top"><div>${top_('What do you want to fix?','Tell us the problem. We’ll show you where to put your phone, what to change, and how to fit it to your body.')}</div><p class="badge">${ICON.chip}Hybrid AI: On-device angle tracking + smart cloud coaching</p></div>
-  <div class="two sports">${card('ball',SPORTS.ball.card,SPORTS.ball.d,court,`<g transform="translate(104 44) scale(.76)">${figure('shot',2,{}).o}</g>`)}${card('gym',SPORTS.gym.card,SPORTS.gym.d,gym,`<g transform="translate(28 5) scale(.87)">${figure('hammer',1.5,{}).o}</g>`)}</div>
-  <div class="more">${Object.entries(SPORTS).filter(([,x])=>x.rig).map(([k,x])=>`<button class="sport mini" data-sport="${k}"><span class="art"><svg viewBox="-40 -62 440 434" aria-hidden="true"><path d="M-900 352H1300V380H-900Z" fill="#232A36"/>${figure(x.rig,x.at,{}).o}</svg></span><span class="cap"><span><b>${x.n}</b><span class="mute small">${x.d}</span></span></span></button>`).join('')}</div>
-  <div class="soon"><h2>Coming next</h2><ul aria-label="Roadmap"><li><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 2.5 3 3-8 8.5-3.5-3.500ZM4.5 13l-2.5 2.5"/><circle cx="14.5" cy="14" r="1.8"/></svg>Cricket</li></ul></div>`},
+  <div class="sports">${Object.entries(SPORTS).map(([k,x])=>`<button class="sport" data-sport="${k}"><span class="art"><svg viewBox="-40 -62 440 434" aria-hidden="true">${FLOOR}${SCENE[k]}${figure(x.rig,x.at,{}).o}</svg></span><span class="cap"><span><b>${x.n}</b><span class="mute">${x.d}</span></span><span class="go">${ICON.arrow}</span></span></button>`).join('')}
+  <div class="sport next"><span class="art"><svg viewBox="-40 -62 440 434" aria-hidden="true">${SCENE.cricket}</svg></span><span class="cap"><span><b>Cricket</b><span class="mute">Coming next</span></span></span></div></div>`},
  2:()=>{const x=SPORTS[S.sport];
   return top_(x.q)+`<div class="two" style="margin-top:26px;gap:26px 18px"><fieldset><legend>${x.s}</legend><input class="find" id="q" type="search" autocomplete="off" maxlength="40" placeholder="${x.ph}" aria-label="${x.ph}" value="${esc(S.q)}"><div class="opts" id="skills">${skillList()}</div></fieldset>
   <fieldset><legend>What’s going wrong?</legend><div class="opts" id="probs">${probList()}</div></fieldset></div><div id="brief">${brief()}</div>`},
@@ -913,8 +951,8 @@ const VIEWS={
   <div class="two" style="margin-top:18px"><section class="card"><h2>Before you record</h2><div class="check">${['Light is in front of you, not behind',S.sport==='gym'?'Your full body and the equipment stay in frame':'Your full body stays in frame, with room to move',`Phone is ${c.lie?'horizontal':'vertical'} and locked level`,S.sport==='gym'?'Record one working set of 5 or more reps':/ball|golf|tennis|soccer/.test(S.sport)?'Phone is out of the ball’s path, then record 5 or 6 reps':'Record 5 or 6 reps in one clip'].map((t,i)=>`<label><input type="checkbox" id="ck${i}">${t}</label>`).join('')}</div></section>
   <section class="card" id="up"></section></div>`},
  4:()=>{const c=sel(),flip=c.ang===45&&!c.front;
-  return top_('Your form breakdown',c.title+'.')+`<div class="diag" style="margin-top:24px"><section class="card stage" aria-label="Key-frame skeleton overlay"><svg id="stage" viewBox="-20 -24 400 424" role="img" aria-label="Skeleton overlay of your movement with numbered checkpoints"></svg><div class="play"><button id="play" aria-label="Play movement">${ICON.play}</button><div class="track"><input type="range" id="scrub" min="0" max="2" step="0.01" value="0" aria-label="Scrub through key frames"><div class="ticks">${c.f.map(f=>`<span>${f.n}</span>`).join('')}</div></div></div></section>
-  <section class="card"><h2>What we saw</h2><ol class="saw">${c.f.map((f,i)=>`<li><button data-f="${i}" class="${f.ok?'ok':''}"><i>${i+1}</i><span><span class="h"><b>${f.t}</b><em>${f.ok?'Keep':'Work on'}</em></span><p>${f.o}</p></span></button></li>`).join('')}</ol><p class="note">General training feedback, not medical advice. ${clip?'Your clip stayed on this device. This demo shows a sample result, not a reading of your video.':'Sample result from the demo clip.'}${c.like&&!same(c.like,LIB.gym[S.skill][0])||c.like&&S.custom?` The figure shows a general ${c.like} movement, not your exact variation.`:''}${flip?' The figure is turned to show the movement from the side.':''}</p></section></div>
+  return top_('Your form breakdown',c.title+'.')+`<div class="save" id="save" role="status"></div><div class="diag" style="margin-top:12px"><section class="card stage" aria-label="Key-frame skeleton overlay"><svg id="stage" viewBox="-20 -24 400 424" role="img" aria-label="Skeleton overlay of your movement with numbered checkpoints"></svg><div class="play"><button id="play" aria-label="Play movement">${ICON.play}</button><div class="track"><input type="range" id="scrub" min="0" max="2" step="0.01" value="0" aria-label="Scrub through key frames"><div class="ticks">${c.f.map(f=>`<span>${f.n}</span>`).join('')}</div></div></div></section>
+  <section class="card"><h2>What we saw</h2><ol class="saw">${c.f.map((f,i)=>`<li><button data-f="${i}" class="${f.ok?'ok':''}"><i>${i+1}</i><span><span class="h"><b>${f.t}</b><em>${f.ok?'Keep':'Work on'}</em></span><p>${f.o}</p></span></button></li>`).join('')}</ol><p class="note">General training feedback, not medical advice. ${clip||cur()?.source==='clip'?'Your clip stayed on this device. This demo shows a sample result, not a reading of your video.':'Sample result from the demo clip.'}${c.like&&!same(c.like,LIB.gym[S.skill][0])||c.like&&S.custom?` The figure shows a general ${c.like} movement, not your exact variation.`:''}${flip?' The figure is turned to show the movement from the side.':''}</p></section></div>
   <div class="plan"><section class="card" id="plan"></section><section class="card chat"><h2>Push back / adjust to my body</h2><div class="log" id="log" role="log" aria-live="polite" tabindex="0" aria-label="Coaching chat"></div><div class="chips" id="chips"></div><form id="f"><input id="say" autocomplete="off" maxlength="300" placeholder="Tell us what doesn’t fit you" aria-label="Your constraint"><button class="btn" aria-label="Send">${ICON.arrow.replace('<svg','<svg style="width:20px"')}</button></form></section></div>
   <div class="bar"><button class="btn alt" data-go="2">Fix something else</button><button class="btn alt" data-tab="progress">See my progress</button></div>`}
 };
@@ -922,7 +960,7 @@ function render(dir=0,focus=true){
   cancelAnimationFrame(raf);run++;busy=false;
   $$('nav button').forEach(b=>b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   $('#pro').textContent=S.pro?'Pro demo on':'$10.99/mo Pro';
-  if(S.tab==='progress'){view.innerHTML=`<div class="enter" style="--dx:0px">${progress()}</div>`;drawChart()}
+  if(S.tab==='progress'){view.innerHTML=`<div class="enter" style="--dx:0px">${progress()}</div>`;S.example?drawChart():drawBars()}
   else{
     view.innerHTML=`<ol class="steps" aria-label="Steps">${NAMES.map((n,i)=>`<li><button data-go="${i+1}" class="${i+1<S.step?'done':''}" ${i+1===S.step?'aria-current="step"':''} ${i+1>S.max?'disabled':''}>${n}</button></li>`).join('')}</ol><div class="enter" style="--dx:${dir*28}px">${VIEWS[S.step]()}</div>`;
     if(S.step===3)uploader();
@@ -931,22 +969,30 @@ function render(dir=0,focus=true){
   if(focus){scrollTo(0,0);$('h1',view)?.focus({preventScroll:true})}
 }
 function go(n){const d=Math.sign(n-S.step);S.step=n;S.max=Math.max(S.max,n);S.tab='coach';render(d)}
-const fresh=()=>{S.adapt=[];S.held=[];S.paused=false;S.log=[];S.max=Math.min(S.max,Math.max(2,S.step))};
+const fresh=()=>{S.rec='';S.adapt=[];S.held=[];S.paused=false;S.log=[];S.max=Math.min(S.max,Math.max(2,S.step))};
 
 /* ---------------------------------------------------------------- upload */
+// A clip is required. Only the app's owner (and the private preview copy) can skip it with the sample.
+const PRIVATE=!!window.claude||location.protocol==='file:';
+const canSample=()=>PRIVATE||me?.role==='admin';
 function uploader(err){
-  const u=$('#up');
-  u.innerHTML=clip?`<h2 style="margin-bottom:12px">Your clip</h2><video controls muted playsinline></video><p class="note" style="margin:10px 0 14px"></p><button class="btn full" id="demo">Show sample breakdown</button><button class="link" id="rm" style="margin-top:4px">Choose a different clip</button>`
-   :`<label class="drop" id="drop"><input type="file" id="file" accept="video/*">${ICON.up}<b>Upload clip</b><span class="mute small">${err||'Drop a video here or tap to choose one'}</span></label><p class="or">or</p><button class="btn full" id="demo">${ICON.play.replace('<svg','<svg style="width:16px"')} Run sample demo clip</button>`;
-  if(clip){$('video',u).src=clip.url;$('.note',u).textContent=clip.name+' stays on this device. The demo doesn’t analyze it.'}
+  const u=$('#up');if(!u)return;
+  u.innerHTML=clip?`<h2 style="margin-bottom:12px">Your clip</h2><video controls muted playsinline></video><p class="note" style="margin:10px 0 14px"></p><button class="btn full" id="demo">See my breakdown</button><button class="link" id="rm" style="margin-top:4px">Choose a different clip</button>`
+   :`<h2 style="margin-bottom:12px">Upload your clip</h2><label class="drop" id="drop"><input type="file" id="file" accept="video/*">${ICON.up}<b>Upload clip</b><span class="mute small" ${err?'role="alert" style="color:#FFD591"':''}>${err||'Drop a video here or tap to choose one'}</span></label>`
+    +(canSample()?`<p class="or">or</p><button class="btn full" id="demo">${ICON.play.replace('<svg','<svg style="width:16px"')} Run sample demo clip</button><p class="note" style="margin-top:10px">Only you can see this button. Everyone else has to upload a clip.</p>`
+     :`<button class="btn full" disabled style="margin-top:14px">See my breakdown</button><p class="note" style="margin-top:10px">Add a clip to get your breakdown.</p>`);
+  if(clip){const v=$('video',u),n=$('.note',u),t=' stays on this device. This prototype doesn’t analyze it yet, so your breakdown is a sample.';
+    n.textContent=clip.name+t;v.onerror=()=>{v.hidden=true;n.textContent=clip?.name+' is ready, but this browser can’t preview it. It'+t};v.src=clip.url}
 }
-function take(f){if(!f)return;if(!f.type.startsWith('video/'))return uploader('That isn’t a video. Try an MP4 or MOV file.');clip={name:f.name,url:URL.createObjectURL(f)};uploader()}
+// Some systems report no type for phone videos, so fall back to the file name.
+function take(f){if(!f)return;if(!(f.type?f.type.startsWith('video/'):/\.(mp4|mov|m4v|webm|mkv|avi|3gp|hevc)$/i.test(f.name)))return uploader('That isn’t a video. Try an MP4 or MOV file.');if(!f.size)return uploader('That file is empty. Try another clip.');clip={name:f.name,url:URL.createObjectURL(f)};uploader()}
 function dropClip(){if(clip)URL.revokeObjectURL(clip.url);clip=null}
 function analyse(){
-  fresh();const c=sel(),me=++run,t0=performance.now(),T=calm?600:2600;
+  if(!clip&&!canSample())return uploader('Add a clip first');
+  fresh();const c=sel(),my=++run,t0=performance.now(),T=calm?600:2600;
   $('.enter',view).innerHTML=`<div class="scan" role="status"><svg viewBox="-20 -24 400 424" aria-hidden="true"></svg><h1 style="font-size:32px" tabindex="-1">Reading your movement</h1><ul>${['Tracking joints on this device','Measuring angles at key frames','Matching drills to your problem'].map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   scrollTo(0,0);const svg=$('.scan svg'),li=$$('.scan li');
-  const tick=n=>{if(me!==run)return;const k=(n-t0)/T;if(k>=1)return go(4);li.forEach((e,i)=>e.classList.toggle('on',k>i*.3));
+  const tick=n=>{if(my!==run)return;const k=(n-t0)/T;if(k>=1){record();return go(4)}li.forEach((e,i)=>e.classList.toggle('on',k>i*.3));
     svg.innerHTML=figure(c.rig,calm?1:Math.min(2,Math.max(0,1-Math.cos(k*Math.PI*2))),c).o.replace(/<g opacity=[\s\S]*$/,'')+(calm?'':`<path d="M-20 ${360*Math.abs(1-(k*3)%2)}H400" stroke="${LIME}" stroke-width="2" opacity=".7"/>`);raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick)
 }
@@ -959,16 +1005,16 @@ function glide(to,ms,then){cancelAnimationFrame(raf);const a=T,t0=performance.no
   const f=n=>{const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-((2-2*k)**2)/2;show(mix(a,to,e));k<1?raf=requestAnimationFrame(f):then?.()};raf=requestAnimationFrame(f)}
 function playAll(){if(T>1.98)show(0);setPlay(true);const me=run,next=()=>{if(!playing||me!==run)return;const to=Math.floor(T+.01)+1;if(to>2)return setPlay(false);glide(to,900,()=>{const c=run;setTimeout(()=>c===run&&playing&&next(),500)})};next()}
 function startBreakdown(){
-  T=0;setPlay(false);show(Math.max(0,sel().f.findIndex(f=>!f.ok)));drawPlan();chips();
+  T=0;setPlay(false);show(Math.max(0,sel().f.findIndex(f=>!f.ok)));drawPlan();chips();drawSave();
   if(!S.log.length)S.log.push({k:'bot',t:['This plan is a starting point. If a cue doesn’t suit your body, tell me and I’ll change it.']});
   S.log.forEach(addMsg)
 }
 function drawPlan(hot=[]){
-  const{d,cues,base}=plan(),el=$('#plan');el.classList.toggle('paused',S.paused);
+  track();const{d,cues,base}=plan(),el=$('#plan'),dn=cur()?.done||[];el.classList.toggle('paused',S.paused);
   el.innerHTML=`<div class="hd"><h2>Do more of this</h2>${S.adapt.length?'<button class="link" id="reset">Reset plan</button>':''}</div>
   <div class="hold"><h3>Drills are paused</h3><p class="small" style="margin-top:4px">You told us something hurts. Come back to these once you’re pain-free and cleared to train.</p></div>
   <div class="cue ${hot.length?'new':''}">${cues.length?cues.map(c=>`<p><small>Adjusted for ${c.l}</small>${c.cue}</p>`).join(''):`<p><small>Your main cue</small>${base}</p>`}</div>
-  <ol class="drills" ${S.paused?'aria-disabled="true"':''}>${d.map((x,i)=>`<li class="${hot.includes(i)?'new':''}">${x.tag?`<span class="tag">Adjusted for ${x.tag}</span>`:''}<div class="h"><h3>${x.n}</h3><span class="dose">${x.s} × ${x.r}</span></div><p>${x.w}</p></li>`).join('')}</ol>`
+  <ol class="drills" ${S.paused?'aria-disabled="true"':''}>${d.map((x,i)=>`<li class="${hot.includes(i)?'new':''}">${x.tag?`<span class="tag">Adjusted for ${x.tag}</span>`:''}<div class="h"><h3>${x.n}</h3><span class="dose">${x.s} × ${x.r}</span></div><p>${x.w}</p>${cur()?`<button class="did" data-done="${i}" aria-pressed="${dn.some(q=>q.n===x.n)}" aria-label="${x.n}: done"><i>${ICON.tick}</i><span>${dn.some(q=>q.n===x.n)?'Done':'Mark done'}</span></button>`:''}</li>`).join('')}</ol>`
 }
 function chips(){
   const c=sel(),g=c.group,gym=S.sport==='gym',ok=gym?'cleared to train':'cleared to play',list=S.paused?['I’m pain-free now and cleared to train.']:g==='shot'?['My right shoulder is tight (cleared to play) — I can’t raise my elbow that high.','My wrist hurts right now when I shoot.','I’m shorter and shoot from a lower set point.']
@@ -1042,8 +1088,8 @@ function send(raw){
 const DATA={ball:[52,55,51,58,61,59,64,63,68,70,69,74],gym:[60,58,63,62,66,69,67,71,72,70,76,79],golf:[44,47,45,49,52,50,55,54,53,58,61,60],football:[56,54,59,60,58,63,65,64,68,66,70,72],baseball:[50,53,52,51,56,58,57,61,60,64,63,67],tennis:[48,46,51,54,53,57,56,60,62,61,65,66],soccer:[58,61,60,62,65,63,67,66,70,72,71,75]};
 const DAY=['Mon','Wed','Sat'],when=i=>`Week ${Math.floor(i/3)+1}, ${DAY[i%3]}`;
 const NOTES={ball:['Corner 3s: cleaner elbow line','Free throws: steadier landing','Corner 3s: switched to low-set leg-drive shots'],gym:['Hammer curls: less swing at the top','Back squats: closer to parallel','Hammer curls: slower lowering'],golf:['Driver: smoother turn','Putting: steadier tempo','Driver: straighter face at impact'],football:['Throws: tighter spiral','40 starts: longer first push','Throws: better step'],baseball:['Hitting: level barrel','Ground balls: glove starts lower','Hitting: earlier load'],tennis:['Serve: higher contact','Forehand: earlier turn','Serve: steadier toss'],soccer:['Shooting: chest over the ball','First touch: softer ankle','Shooting: truer plant foot']};
-function progress(){const d=DATA[S.chart],n=d.length,avg=a=>a.reduce((x,y)=>x+y,0)/a.length,gain=Math.round(avg(d.slice(-3))-avg(d.slice(0,3)));
-  return`<div class="top"><div>${top_('Your form is getting steadier',`Average score in week 4 is ${gain} points above week 1.`)}</div><div class="seg" role="group" aria-label="Sport">${Object.entries(SPORTS).map(([k,x])=>[k,x.n]).map(([k,t])=>`<button data-chart="${k}" aria-pressed="${S.chart===k}">${t}</button>`).join('')}</div></div>
+function example(){const d=DATA[S.chart],n=d.length,avg=a=>a.reduce((x,y)=>x+y,0)/a.length,gain=Math.round(avg(d.slice(-3))-avg(d.slice(0,3)));
+  return`<div class="top"><div>${top_('Example month',`This is sample data, not yours. Average score in week 4 is ${gain} points above week 1.`)+'<button class="link" data-example="">Back to my progress</button>'}</div><div class="seg" role="group" aria-label="Sport">${Object.entries(SPORTS).map(([k,x])=>[k,x.n]).map(([k,t])=>`<button data-chart="${k}" aria-pressed="${S.chart===k}">${t}</button>`).join('')}</div></div>
   <section class="card"><dl class="stats"><div class="big"><dt>Latest consistency score</dt><dd>${d[n-1]}</dd></div><div><dt>Best</dt><dd>${Math.max(...d)}</dd></div><div><dt>Sessions</dt><dd>${n} in 4 weeks</dd></div></dl>
   <div class="plot" id="plot"><svg id="chart" tabindex="0" role="img" aria-label="Line chart of consistency score over 4 weeks, from ${d[0]} to ${d[n-1]}. Use arrow keys to read each session."></svg><div class="tip" hidden></div></div>
   <p class="note" style="margin-top:10px">Score out of 100: the share of reps that stayed inside your target range. Sample data.</p>
@@ -1051,7 +1097,7 @@ function progress(){const d=DATA[S.chart],n=d.length,avg=a=>a.reduce((x,y)=>x+y,
   <section class="card" style="margin-top:18px"><h2>Recent sessions</h2><ul class="log2">${[0,1,2].map(i=>`<li><span>${NOTES[S.chart][2-i]}<br><span class="mute small">${when(n-1-i)}</span></span><b>${d[n-1-i]}</b></li>`).join('')}</ul></section>`}
 let hov=-1;
 function drawChart(){
-  const s=$('#chart');if(!s)return;const w=s.clientWidth,h=w<560?230:290,l=34,r=22,t=54,b=30,d=DATA[S.chart];if(!w)return;
+  const s=$('#chart');if(!s||!S.example)return;const w=s.clientWidth,h=w<560?230:290,l=34,r=22,t=54,b=30,d=DATA[S.chart];if(!w)return;
   const X=i=>l+(w-l-r)*i/(d.length-1),Y=v=>t+(h-t-b)*(1-(v-40)/50);s.setAttribute('viewBox',`0 0 ${w} ${h}`);
   const pts=d.map((v,i)=>[X(i),Y(v)]),e=pts.at(-1);
   s.innerHTML=[40,50,60,70,80,90].filter(v=>w>560||v%20===0).map(v=>`<path d="M${l} ${Y(v)}H${w-r}" stroke="#2B3240"/><text x="0" y="${Y(v)+5}" font-size="13" style="fill:var(--mute);font-weight:500">${v}</text>`).join('')
@@ -1060,12 +1106,180 @@ function drawChart(){
    +(hov>=0?`<path d="M${X(hov)} ${t}V${Y(40)}" stroke="#8390A6"/><circle cx="${pts[hov][0]}" cy="${pts[hov][1]}" r="6" fill="${LIME}" stroke="#161A22" stroke-width="2"/>`:`<circle cx="${e[0]}" cy="${e[1]}" r="6" fill="${LIME}" stroke="#161A22" stroke-width="2"/><text x="${e[0]}" y="${e[1]-14}" text-anchor="middle" font-size="16">${d.at(-1)}</text>`);
   const tip=$('.tip');tip.hidden=hov<0;if(hov>=0){tip.innerHTML=`<b>${d[hov]}</b>${when(hov)}`;tip.style.left=Math.max(62,Math.min(w-62,X(hov)))+'px'}
 }
-addEventListener('resize',drawChart);
+addEventListener('resize',()=>{drawChart();drawBars()});
+
+/* --------------------------------------------------- accounts and saving */
+// Every breakdown is written to this device first, then to the signed-in person's own account.
+const APP='6b2a1efd6f019a63840b1d62',API=`/api/apps/${APP}/entities/`,KEY='df_log',WEEKS=8;
+let me=null,acct=PRIVATE?'off':'guest',recs=[],queue=Promise.resolve();
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const token=()=>{try{return localStorage.getItem('base44_access_token')}catch{return null}};
+const dropToken=()=>{try{localStorage.removeItem('base44_access_token');localStorage.removeItem('token')}catch{}};
+async function call(path,method='GET',body){
+  const r=await fetch(API+path,{method,headers:{Accept:'application/json','X-App-Id':APP,Authorization:'Bearer '+token(),...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+  if(!r.ok)throw Object.assign(new Error('Request failed'),{status:r.status});
+  return r.status===204?null:r.json()
+}
+const FIELDS=['key','at','sport','skill','custom','motion','prob','other','adapt','paused','title','focus','source','done'];
+const slim=r=>Object.fromEntries(FIELDS.map(k=>[k,r[k]]));
+// Saved data is checked before use, so an odd record can't break the page.
+function clean(r){
+  if(!r||typeof r.key!=='string'||!SPORTS[r.sport]||isNaN(Date.parse(r.at)))return null;
+  const t=(k,n=140)=>typeof r[k]==='string'?r[k].slice(0,n):'';
+  return{id:r.id,key:r.key,at:r.at,sport:r.sport,skill:t('skill'),custom:!!r.custom,motion:t('motion'),prob:t('prob'),other:t('other'),adapt:(Array.isArray(r.adapt)?r.adapt:[]).filter(k=>['shoulder','small','lower','long','equip','time','easy'].includes(k)),paused:!!r.paused,title:t('title',200),focus:t('focus'),source:r.source==='clip'?'clip':'sample',done:(Array.isArray(r.done)?r.done:[]).filter(d=>d&&typeof d.n==='string'&&!isNaN(Date.parse(d.at))),dirty:!!r.dirty,owner:t('owner')}
+}
+const localAll=()=>(store.get(KEY)||[]).map(clean).filter(Boolean);
+// The device copy holds guest history plus anything an account hasn't confirmed yet.
+function keep(){const who=me?.id||'',rest=localAll().filter(r=>r.owner!==who);store.set(KEY,rest.concat(recs.filter(r=>!me||r.dirty).map(r=>({...slim(r),id:r.id,dirty:r.dirty,owner:who}))))}
+const cur=()=>S.rec?recs.find(r=>r.key===S.rec):null;
+const plain=h=>{const t=document.createElement('textarea');t.innerHTML=h;return t.value};
+function record(){
+  const c=sel(),r={key:crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),at:new Date().toISOString(),sport:S.sport,skill:S.custom||LIB[S.sport][S.skill][0],custom:!!S.custom,motion:S.motion,prob:S.prob,other:S.prob==='other'?S.other:'',adapt:[],paused:false,title:plain(c.title),focus:plain((c.f.find(f=>!f.ok)||c.f[0]).t),source:clip?'clip':'sample',done:[]};
+  recs.unshift(r);S.rec=r.key;S.filter='all';save(r)
+}
+function track(){const r=cur();if(!r||r.paused===S.paused&&r.adapt.join()===S.adapt.join())return;r.adapt=[...S.adapt];r.paused=S.paused;save(r)}
+function save(r){
+  r.dirty=true;keep();drawSave();if(!me)return;
+  // One request at a time, so a record is never created twice.
+  const who=me.id;queue=queue.then(async()=>{
+    if(me?.id!==who||!r.dirty||!recs.includes(r))return;
+    const body=slim(r),sent=JSON.stringify(body);
+    try{const x=r.id?await call('TrainingSession/'+r.id,'PUT',body):await call('TrainingSession','POST',body);
+      r.id=r.id||x.id;r.fail=false;if(JSON.stringify(slim(r))===sent)r.dirty=false}
+    catch(e){if(e.status===401)return expired();r.fail=true}
+    keep();drawSave()})
+}
+const resend=()=>recs.filter(r=>r.dirty).forEach(r=>{r.fail=false;save(r)});
+addEventListener('online',()=>{if(me)resend();else if(acct==='error')boot()});
+async function remove(key){
+  const r=recs.find(x=>x.key===key);if(!r)return;
+  await queue;
+  try{if(me&&r.id)await call('TrainingSession/'+r.id,'DELETE')}
+  catch(e){if(e.status!==404){render(0,false);const n=$('#logmsg');if(n)n.textContent='That didn’t delete. Check your connection and try again.';return}}
+  recs=recs.filter(x=>x!==r);if(S.rec===key){S.rec='';S.step=S.max=Math.min(S.step,3)}
+  keep();if(S.tab==='progress'){render(0,false);$('#logmsg')?.focus()}
+}
+function toggleDone(i){const r=cur(),x=plan().d[i];if(!r||!x||S.paused)return;r.done=r.done.some(d=>d.n===x.n)?r.done.filter(d=>d.n!==x.n):r.done.concat({n:x.n,at:new Date().toISOString()});save(r);drawPlan()}
+function reopen(key){
+  const r=recs.find(x=>x.key===key);if(!r)return;dropClip();
+  const i=LIB[r.sport].findIndex(x=>x[0]===r.skill),own=r.custom||i<0;
+  Object.assign(S,{sport:r.sport,skill:Math.max(0,i),custom:own?r.skill:'',q:own?r.skill:'',motion:M[r.motion]||r.motion==='shot'?r.motion:'',prob:r.prob,other:r.other});
+  if(!motion())S.motion=motionsOf(r.sport)[0];
+  if(S.prob!=='other'&&!problems().some(p=>p[0]===S.prob))S.prob=problems()[0][0];
+  fresh();Object.assign(S,{rec:r.key,adapt:[...r.adapt],paused:r.paused,step:4,max:4,tab:'coach'});render(1)
+}
+async function boot(){
+  if(acct==='off'){header();return}
+  const u=new URL(location.href),t=u.searchParams.get('access_token');
+  if(t){try{localStorage.setItem('base44_access_token',t);localStorage.setItem('token',t)}catch{}}
+  if(t||u.searchParams.has('is_new_user')){u.searchParams.delete('access_token');u.searchParams.delete('is_new_user');history.replaceState(null,'',u)}
+  if(!me)recs=localAll().filter(r=>!r.owner);
+  if(!token()){acct='guest';return refresh()}
+  acct='loading';header();
+  try{
+    const who=await call('User/me'),rows=await call('TrainingSession?sort=-created_date&limit=500');
+    // Anything done while this was loading is already on the device, so read it now, not earlier.
+    const mine=localAll().filter(r=>!r.owner||r.owner===who.id),got=rows.map(clean).filter(Boolean);
+    localAllDrop(mine);me={id:who.id,email:who.email||'',role:who.role};acct='in';
+    const by=new Map(got.map(r=>[r.key,{...r,dirty:false,owner:''}])),push=[];
+    for(const r of mine){const old=by.get(r.key),n={...r,id:old?.id||undefined,owner:'',dirty:true};by.set(r.key,n);push.push(n)}
+    recs=[...by.values()].sort((a,b)=>b.at.localeCompare(a.at));
+    keep();push.forEach(save)
+  }catch(e){if(e.status===401||e.status===403)return expired();acct='error'}
+  refresh()
+}
+function localAllDrop(list){const ks=new Set(list.map(r=>r.key));store.set(KEY,localAll().filter(r=>!ks.has(r.key)))}
+function expired(){dropToken();if(me)keep();me=null;acct='guest';recs=localAll().filter(r=>!r.owner);if(S.rec&&!cur())S.rec='';refresh()}
+// Update only what depends on the account, so nobody loses their place or what they're typing.
+function refresh(){
+  header();
+  if(S.tab==='progress'){if(!S.example)render(0,false)}
+  else if(S.step===3&&!clip)uploader();
+  else if(S.step===4&&$('#plan')){drawPlan();drawSave()}
+}
+function header(){
+  const b=$('#me');b.hidden=acct==='off'||acct==='loading';b.className='acc'+(me?' in':'');
+  if(me){b.textContent=(me.email[0]||'?').toUpperCase();b.setAttribute('aria-label','Your account')}
+  else{b.innerHTML=ICON.user+'<span>Sign in</span>';b.setAttribute('aria-label','Sign in')}
+}
+function drawSave(){
+  const e=$('#save');if(!e)return;const r=cur();
+  const h=!r?'':acct==='off'?`<span>Saved in this preview. Accounts work in the published app.</span>`
+   :acct==='error'?`<span>Saved on this device. We couldn’t reach your account.</span><button class="link" data-retry>Try again</button>`
+   :!me?`<span>Saved on this device only.</span><button class="link" data-auth="register">Sign up with email to keep it</button>`
+   :r.dirty&&r.fail?`<span>Not saved to your account yet. It’s safe on this device.</span><button class="link" data-resend>Try again</button>`
+   :r.dirty?'<span>Saving to your account…</span>':`<span class="dot">${ICON.tick}Saved to your progress log</span>`;
+  if(e.innerHTML!==h)e.innerHTML=h
+}
+function account(){
+  if(!me)return auth('login');
+  const wait=recs.filter(r=>r.dirty).length;
+  $('#acctBody').innerHTML=`<p style="overflow-wrap:anywhere">Signed in as <b>${esc(me.email)}</b></p><p class="mute" style="margin-top:6px">${count(recs.length,'breakdown')} saved${wait?`, ${wait} still uploading`:''}.</p>${canSample()?'<p class="mute" style="margin-top:6px">You own this app, so you can run the sample clip without uploading.</p>':''}<p class="note" style="margin-top:14px">We save your email, what you worked on and the drills you finish. Your videos stay on your device.</p><div class="bar"><button class="btn alt" id="out">Sign out</button></div>`;
+  $('#acct').showModal()
+}
+function auth(page){
+  if(PRIVATE)return;
+  // Signing in leaves this page, so remember where the person was.
+  try{sessionStorage.setItem('df_state',JSON.stringify(S))}catch{}
+  location.href=`/${page}?returnTo=%2F`
+}
+function resume(){try{const d=JSON.parse(sessionStorage.getItem('df_state'));sessionStorage.removeItem('df_state');if(d&&!PRIVATE){recs=localAll();return d}}catch{}}
+function signOut(){dropToken();try{sessionStorage.removeItem('df_state')}catch{}location.href='/api/apps/auth/logout?from_url='+encodeURIComponent(location.origin+'/')}
+
+/* ---------------------------------------------------------- progress log */
+const count=(n,w)=>`${n} ${w}${n===1?'':'s'}`,day=(d,o={month:'short',day:'numeric'})=>new Date(d).toLocaleDateString('en-US',o);
+const monday=d=>{d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+const shown=()=>recs.filter(r=>S.filter==='all'||r.sport===S.filter);
+function weeks(){
+  const now=monday(new Date()),w=Array.from({length:WEEKS},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()-7*(WEEKS-1-i));return{d,b:0,n:0}}),add=(t,k)=>{const m=+monday(t),x=w.find(q=>+q.d===m);if(x)x[k]++};
+  for(const r of shown()){add(r.at,'b');r.done.forEach(d=>add(d.at,'n'))}
+  return w
+}
+function progress(){
+  if(S.example)return example();
+  if(S.filter!=='all'&&!recs.some(r=>r.sport===S.filter))S.filter='all';
+  const join=acct==='guest'?`<section class="card join"><div><h2>Don’t lose your progress</h2><p class="mute">Sign up with your email and your log follows you to any device.</p></div><div class="bar"><button class="btn" data-auth="register">Sign up</button><button class="btn alt" data-auth="login">Sign in</button></div></section>`
+   :acct==='error'?`<section class="card join"><div><h2>We couldn’t load your account</h2><p class="mute">You’re seeing what’s saved on this device. Nothing has been deleted.</p></div><div class="bar"><button class="btn" data-retry>Try again</button></div></section>`:'';
+  if(acct==='loading')return top_('Your progress')+'<p class="lead" role="status">Loading your log…</p>';
+  if(!recs.length)return top_('Your progress','Your first breakdown will show up here, along with every drill you finish.')+`<div class="bar" style="margin-bottom:24px"><button class="btn" data-tab="coach">Start a breakdown</button><button class="btn alt" data-example="1">See an example month</button></div>`+join;
+  const l=shown(),w=weeks(),dr=l.reduce((a,r)=>a+r.done.length,0),act=w.filter(x=>x.b+x.n).length,has=Object.keys(SPORTS).filter(k=>recs.some(r=>r.sport===k));
+  return`<div class="top"><div>${top_('Your progress',me?'Saved to your account.':acct==='off'?'This preview forgets your log when you close it.':'Saved on this device.')}</div>${has.length>1?`<div class="seg" role="group" aria-label="Sport">${[['all','All'],...has.map(k=>[k,SPORTS[k].n])].map(([k,t])=>`<button data-filter="${k}" aria-pressed="${S.filter===k}">${t}</button>`).join('')}</div>`:''}</div>${join}
+  <section class="card"><dl class="stats"><div class="big"><dt>Drills done</dt><dd>${dr}</dd></div><div><dt>Breakdowns</dt><dd>${l.length}</dd></div><div><dt>Active weeks</dt><dd>${act} of ${WEEKS}</dd></div></dl>
+  <h2 style="font-size:17px">Breakdowns and drills each week</h2>
+  <div class="plot" id="plot"><svg id="chart" tabindex="0" role="img" aria-label="Bar chart of breakdowns and drills done in each of the last ${WEEKS} weeks. Use arrow keys to read each week."></svg><div class="tip" hidden></div></div>
+  <details><summary>Show as table</summary><table><thead><tr><th>Week of</th><th>Breakdowns</th><th>Drills</th></tr></thead><tbody>${w.map(x=>`<tr><td>${day(x.d)}</td><td>${x.b}</td><td>${x.n}</td></tr>`).join('')}</tbody></table></details></section>
+  <section class="card" style="margin-top:18px"><h2>Your breakdowns</h2><p class="note" id="logmsg" role="status" tabindex="-1"></p><ul class="log3">${l.map(r=>`<li><span><b>${esc(r.title)}</b><br><span class="mute small">${day(r.at,{weekday:'short',month:'short',day:'numeric'})} · Work on: ${esc(r.focus)} · ${r.paused?'Paused for pain':count(r.done.length,'drill')+' done'}${r.source==='sample'?' · Sample clip':''}</span></span><div><button class="link" data-open="${esc(r.key)}" aria-label="Open ${esc(r.title)}">Open</button><button class="link" style="color:var(--mute)" data-del="${esc(r.key)}" aria-label="Delete ${esc(r.title)}">Delete</button></div></li>`).join('')}</ul></section>
+  <button class="link" style="margin-top:12px" data-example="1">See an example month</button>`
+}
+const barX=(w,i)=>{const l=26,s=(w-l)/WEEKS;return[l+s*i,s]};
+function barAt(x){const r=$('#chart').getBoundingClientRect(),s=(r.width-26)/WEEKS;return Math.max(0,Math.min(WEEKS-1,Math.floor((x-r.left-26)/s)))}
+function drawBars(){
+  const s=$('#chart');if(!s||S.example)return;const w=s.clientWidth,h=220,t=54,b=30,d=weeks(),v=d.map(x=>x.b+x.n);if(!w)return;
+  const top=Math.max(4,...v),st=Math.ceil(top/4),mx=st*Math.ceil(top/st),Y=n=>t+(h-t-b)*(1-n/mx);s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  let o='';for(let n=0;n<=mx;n+=st)o+=`<path d="M26 ${Y(n)}H${w}" stroke="#2B3240"/><text x="0" y="${Y(n)+5}" font-size="13" style="fill:var(--mute);font-weight:500">${n}</text>`;
+  d.forEach((x,i)=>{const[a,q]=barX(w,i),c=a+q/2,z=Math.min(24,q*.6)/2,y=Y(v[i]);
+    if(v[i])o+=`<path d="M${c-z} ${Y(0)}V${y+4}Q${c-z} ${y} ${c-z+4} ${y}H${c+z-4}Q${c+z} ${y} ${c+z} ${y+4}V${Y(0)}Z" fill="${LIME}" opacity="${hov<0||hov===i?1:.45}"/>`;
+    if(w>560||i%2)o+=`<text x="${i===WEEKS-1&&w<=560?w:c}" y="${h-6}" text-anchor="${i===WEEKS-1&&w<=560?'end':'middle'}" font-size="13" style="fill:var(--mute);font-weight:500">${i===WEEKS-1&&w>400?'This week':day(x.d)}</text>`});
+  s.innerHTML=o;const tip=$('.tip');tip.hidden=hov<0;
+  if(hov>=0){const x=d[hov],[a,q]=barX(w,hov);tip.innerHTML=`<b>${count(x.n,'drill')}, ${count(x.b,'breakdown')}</b>Week of ${day(x.d)}`;const m=Math.min(w/2,tip.offsetWidth/2);tip.style.left=Math.max(m,Math.min(w-m,a+q/2))+'px'}
+}
+
 
 /* ---------------------------------------------------------------- events */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.tab){if(S.max===4)S.chart=S.sport;S.tab=d.tab;hov=-1;render()}
+  if(d.tab){if(S.max===4)S.chart=S.sport;S.tab=d.tab;S.example=false;hov=-1;render()}
+  else if(d.auth)auth(d.auth);
+  else if(b.id==='me')account();
+  else if('shut'in d)$('#acct').close();
+  else if(b.id==='out')signOut();
+  else if('retry'in d)boot();
+  else if('resend'in d)resend();
+  else if('example'in d){S.example=!!d.example;hov=-1;render()}
+  else if(d.filter){S.filter=d.filter;hov=-1;render(0,false);$(`[data-filter=${d.filter}]`)?.focus()}
+  else if(d.open)reopen(d.open);
+  else if(d.del){if(b.dataset.sure)remove(d.del);else{b.dataset.sure=1;b.textContent='Tap again to delete'}}
+  else if(d.done){toggleDone(+d.done);$(`[data-done="${d.done}"]`)?.focus()}
   else if(b.id==='home'){dropClip();S.step=1;S.max=1;S.tab='coach';fresh();render(-1)}
   else if(d.sport){if(d.sport!==S.sport||S.max===1){Object.assign(S,{sport:d.sport,skill:0,q:'',custom:'',motion:'',other:'',max:1});S.prob=problems()[0][0];fresh();dropClip()}go(2)}
   else if(d.go){if(+d.go>2&&S.step===2&&!ready())return;go(+d.go)}
@@ -1081,7 +1295,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='close')$('#pricing').close();
   else if(b.id==='stay'||b.id==='buy'){S.pro=b.id==='buy';$('#pro').textContent=S.pro?'Pro demo on':'$10.99/mo Pro';$('#pricing').close()}
 });
-$('#pricing').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+for(const q of['#pricing','#acct'])$(q).addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 view.addEventListener('change',e=>{const t=e.target;
   if(t.name==='skill'){const q=S.q.trim();if(t.value==='custom'){S.custom=q;S.motion=''}else{S.skill=+t.value;S.custom=''}changed('skills',t.id)}
   else if(t.id==='motion'){S.motion=t.value;changed('skills','motion')}
@@ -1104,15 +1318,15 @@ if(e.target.id==='scrub'){setPlay(false);cancelAnimationFrame(raf);show(+e.targe
 view.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.preventDefault();$('#skills input')?.click()}});
 view.addEventListener('submit',e=>{e.preventDefault();const i=$('#say');if(busy)return;send(i.value);i.value=''});
 for(const n of['dragover','dragleave','drop'])document.addEventListener(n,e=>{e.preventDefault();const z=$('#drop');if(!z)return;const inside=z.contains(e.target);z.classList.toggle('over',n==='dragover'&&inside);if(n==='drop'&&inside)take(e.dataTransfer.files[0])});
-view.addEventListener('pointermove',e=>{const s=$('#chart');if(!s||!e.target.closest('#plot'))return;const r=s.getBoundingClientRect();hov=Math.max(0,Math.min(11,Math.round((e.clientX-r.left-34)/(r.width-56)*11)));drawChart()});
-view.addEventListener('pointerout',e=>{if(e.target.closest('#plot')&&!e.relatedTarget?.closest?.('#plot')){hov=-1;drawChart()}});
-view.addEventListener('keydown',e=>{if(e.target.id!=='chart'||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();hov=hov<0?11:Math.max(0,Math.min(11,hov+(e.key==='ArrowRight'?1:-1)));drawChart()});
+view.addEventListener('pointermove',e=>{const s=$('#chart');if(!s||!e.target.closest('#plot'))return;if(!S.example){hov=barAt(e.clientX);return drawBars()}const r=s.getBoundingClientRect();hov=Math.max(0,Math.min(11,Math.round((e.clientX-r.left-34)/(r.width-56)*11)));drawChart()});
+view.addEventListener('pointerout',e=>{if(e.target.closest('#plot')&&!e.relatedTarget?.closest?.('#plot')){hov=-1;S.example?drawChart():drawBars()}});
+view.addEventListener('keydown',e=>{if(e.target.id!=='chart'||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();const N=S.example?11:WEEKS-1;hov=hov<0?N:Math.max(0,Math.min(N,hov+(e.key==='ArrowRight'?1:-1)));S.example?drawChart():drawBars()});
 $$('[data-ticks]').forEach(u=>u.innerHTML=u.dataset.ticks.split('|').map(t=>`<li>${ICON.tick}${t}</li>`).join(''));
 
 /* keep the viewer's place when a hosted copy of the page is updated */
 window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
-const start=d=>{if(d?.v===S.v)for(const k in S)if(k in d)S[k]=d[k];render(0,false)};
-if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+const start=d=>{if(d?.v===S.v)for(const k in S)if(k in d)S[k]=d[k];if(S.step===4&&!cur()&&!PRIVATE)S.step=S.max=3;render(0,false);boot()};
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data||resume());
 }
 </script>
 </body>
