@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>DialedForm coaching prototype</title>
-<meta name="claude:search" content="Interactive prototype of DialedForm, a sports and gym form coaching app. Pick basketball, gym, golf, football, baseball, tennis or soccer, choose or type any exercise or skill, describe the problem, get a phone placement diagram, then see a simulated form breakdown with drills and a chat that adapts them to your body. Dark charcoal interface with a lime accent. A pitch demo and app mock-up.">
+<meta name="claude:search" content="Interactive prototype of DialedForm, a sports and gym form coaching app. Pick basketball, gym, golf, football, baseball, tennis or soccer, choose or type any exercise or skill, describe the problem, get a phone placement diagram, upload a clip, then see measured joint angles and a form breakdown with drills and a chat that adapts them to your body. Dark charcoal interface with a lime accent. A pitch demo and app mock-up.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0D0F14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -153,6 +153,10 @@ video{width:100%;max-height:220px;border-radius:14px;background:#000;display:blo
 /* analysing */
 .scan{max-width:460px;margin:auto;text-align:center}
 .scan svg{max-width:300px;margin:0 auto 12px}
+.scan canvas{display:block;max-width:100%;max-height:44vh;margin:0 auto 14px;border-radius:16px;background:var(--card)}
+.meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:22px}.meter i{display:block;height:100%;width:0;background:var(--lime);transition:width .2s}
+.scan .note{margin:16px 0 4px}
+.unread{border:1px solid var(--amber);border-radius:14px;padding:12px 14px;margin-bottom:14px}.unread p{color:var(--mute);margin-top:4px;font-size:15px}
 .scan li{display:flex;gap:12px;align-items:center;padding:10px 0;color:var(--mute);transition:color .3s}
 .scan li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--line);transition:.3s}
 .scan li.on{color:var(--ink)}.scan li.on::before{background:var(--lime)}
@@ -162,6 +166,9 @@ video{width:100%;max-height:220px;border-radius:14px;background:#000;display:blo
 .diag{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:stretch}
 .stage{position:relative;padding:0;overflow:hidden;display:flex;flex-direction:column}
 .stage>svg{flex:1;max-height:440px}
+.stage>svg.real{height:440px;flex:none;width:100%}
+.clip{position:relative;flex:1 1 auto;min-height:240px;max-height:520px;background:#000}.clip>*{position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:0;object-fit:contain}
+.saw .num{display:block;margin-top:4px;font-size:14px}.saw .num b{color:var(--ink)}
 .play{display:flex;gap:12px;align-items:center;padding:12px 16px 16px}
 .play button{width:44px;height:44px;border-radius:50%;background:var(--lime);color:var(--bg);display:grid;place-items:center;flex:none}
 .play button svg{width:18px}
@@ -257,7 +264,7 @@ dialog[open]{animation:up .3s}
 .tier li{display:flex;gap:10px;padding:5px 0;line-height:1.4}.tier li svg{width:18px;flex:none;margin-top:2px;align-self:flex-start}
 .tier .btn{margin-top:auto;background:var(--bg);color:var(--ink)}.tier ul{margin-bottom:18px}
 
-@media(max-width:820px){.two,.diag,.plan{grid-template-columns:minmax(0,1fr)}.stage>svg{max-height:380px}}
+@media(max-width:820px){.two,.diag,.plan{grid-template-columns:minmax(0,1fr)}.stage>svg{max-height:380px}.stage>svg.real{height:380px}.clip{max-height:440px}}
 @media(max-width:560px){
  .bar .btn{flex:1}.two.tiers{gap:12px}
 }
@@ -275,7 +282,7 @@ dialog[open]{animation:up .3s}
   <button class="pro" id="pro">$10.99/mo Pro</button>
 </div></header>
 <main class="wrap" id="view"></main>
-<footer><div class="wrap">Prototype demo with simulated AI feedback for demonstration purposes. General training cues only—not medical advice.</div></footer>
+<footer><div class="wrap">Prototype. Video measurements are estimates from one camera, and coaching text is automated. General training cues only—not medical advice.</div></footer>
 
 <dialog id="pricing" aria-labelledby="pt">
   <div class="hd" style="margin-bottom:18px"><h2 id="pt" style="font-size:28px">Simple pricing</h2><button class="x" id="close" aria-label="Close pricing"><svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m3 3 12 12M15 3 3 15"/></svg></button></div>
@@ -709,7 +716,7 @@ function closest(text){
 }
 const same=(a,b)=>{const n=t=>t.toLowerCase().replace(/s\b/g,'').replace(/[^a-z]/g,'');return n(a)===n(b)};
 const probKey=()=>S.prob==='other'?closest(S.other)||problems()[0]?.[0]:S.prob;
-const sel=()=>{
+const guide=()=>{
   const m=motion(),raw=S.custom||LIB[S.sport][S.skill][0],name=esc(raw),k=probKey(),other=S.prob==='other';
   const lab=other?(S.other?`“${esc(S.other)}”`:'general form check'):problems().find(x=>x[0]===k)?.[1]||'';
   const low=x=>/^[A-Z][A-Z\-]/.test(x)?x:x[0].toLowerCase()+x.slice(1),base={sport:S.sport,m,name:low(name),title:`${cap(name)}: ${low(lab)}`};
@@ -726,6 +733,8 @@ const sel=()=>{
     // Never prescribe the exercise the person is already doing as its own fix.
     drills:[dr(q[4]),dr(g.d[0]),extra].map(x=>same(x.n,raw)?{n:`Tempo ${base.name}`,s:3,r:'6–8 reps, 3 seconds down',w:'Slower reps show you where you lose position.'}:x)}
 };
+// The guide is written for the chosen problem. Once a clip has been measured, the measurements replace its findings.
+const sel=()=>{const c=guide(),a=cur()?.analysis;return a&&a.m===c.m?fromClip(c,a):c};
 const plan=()=>{
   const c=sel(),d=c.drills.map(x=>({...x})),cues=[];
   for(const k of S.adapt){const a=adaptFor(c,k);cues.unshift(a);if(a.d)d[a.i]={...a.d,tag:a.l};}
@@ -951,8 +960,8 @@ const VIEWS={
   <div class="two" style="margin-top:18px"><section class="card"><h2>Before you record</h2><div class="check">${['Light is in front of you, not behind',S.sport==='gym'?'Your full body and the equipment stay in frame':'Your full body stays in frame, with room to move',`Phone is ${c.lie?'horizontal':'vertical'} and locked level`,S.sport==='gym'?'Record one working set of 5 or more reps':/ball|golf|tennis|soccer/.test(S.sport)?'Phone is out of the ball’s path, then record 5 or 6 reps':'Record 5 or 6 reps in one clip'].map((t,i)=>`<label><input type="checkbox" id="ck${i}">${t}</label>`).join('')}</div></section>
   <section class="card" id="up"></section></div>`},
  4:()=>{const c=sel(),flip=c.ang===45&&!c.front;
-  return top_('Your form breakdown',c.title+'.')+`<div class="save" id="save" role="status"></div><div class="diag" style="margin-top:12px"><section class="card stage" aria-label="Key-frame skeleton overlay"><svg id="stage" viewBox="-20 -24 400 424" role="img" aria-label="Skeleton overlay of your movement with numbered checkpoints"></svg><div class="play"><button id="play" aria-label="Play movement">${ICON.play}</button><div class="track"><input type="range" id="scrub" min="0" max="2" step="0.01" value="0" aria-label="Scrub through key frames"><div class="ticks">${c.f.map(f=>`<span>${f.n}</span>`).join('')}</div></div></div></section>
-  <section class="card"><h2>What we saw</h2><ol class="saw">${c.f.map((f,i)=>`<li><button data-f="${i}" class="${f.ok?'ok':''}"><i>${i+1}</i><span><span class="h"><b>${f.t}</b><em>${f.ok?'Keep':'Work on'}</em></span><p>${f.o}</p></span></button></li>`).join('')}</ol><p class="note">General training feedback, not medical advice. ${clip||cur()?.source==='clip'?'Your clip stayed on this device. This demo shows a sample result, not a reading of your video.':'Sample result from the demo clip.'}${c.like&&!same(c.like,LIB.gym[S.skill][0])||c.like&&S.custom?` The figure shows a general ${c.like} movement, not your exact variation.`:''}${flip?' The figure is turned to show the movement from the side.':''}</p></section></div>
+  return top_('Your form breakdown',c.title+'.')+`<div class="save" id="save" role="status"></div><div class="diag" style="margin-top:12px"><section class="card stage" aria-label="Key-frame skeleton overlay">${c.a&&live?.key===S.rec?`<div class="clip" style="aspect-ratio:${c.a.ar}"><video id="mine" muted playsinline preload="auto"></video>`:''}<svg id="stage" class="${c.a?'real':''}" viewBox="${c.a?frameBox(c.a):'-20 -24 400 424'}" role="img" aria-label="Skeleton overlay of your movement with numbered checkpoints"></svg>${c.a&&live?.key===S.rec?'</div>':''}<div class="play"><button id="play" aria-label="Play movement">${ICON.play}</button><div class="track"><input type="range" id="scrub" min="0" max="2" step="0.01" value="0" aria-label="Scrub through key frames"><div class="ticks">${(c.names||c.f.map(f=>f.n)).map(n=>`<span>${n}</span>`).join('')}</div></div></div></section>
+  <section class="card"><h2>What we saw</h2>${c.a?`<p class="mute">${inRange(c.a)}</p>`:''}<ol class="saw">${c.f.map((f,i)=>`<li><button data-f="${i}" class="${f.ok?'ok':''}"><i>${i+1}</i><span><span class="h"><b>${f.t}</b><em>${f.ok?'Keep':'Work on'}</em></span><p>${f.o}</p></span></button></li>`).join('')}</ol>${c.a?howRead(c):`<p class="note">General training feedback, not medical advice. ${cur()?.source==='clip'?'This is a general guide saved before we could measure videos. Upload a new clip to get real measurements.':'Sample result, not a reading of a video.'}${c.like&&!same(c.like,LIB.gym[S.skill][0])||c.like&&S.custom?` The figure shows a general ${c.like} movement, not your exact variation.`:''}${flip?' The figure is turned to show the movement from the side.':''}</p>`}</section></div>
   <div class="plan"><section class="card" id="plan"></section><section class="card chat"><h2>Push back / adjust to my body</h2><div class="log" id="log" role="log" aria-live="polite" tabindex="0" aria-label="Coaching chat"></div><div class="chips" id="chips"></div><form id="f"><input id="say" autocomplete="off" maxlength="300" placeholder="Tell us what doesn’t fit you" aria-label="Your constraint"><button class="btn" aria-label="Send">${ICON.arrow.replace('<svg','<svg style="width:20px"')}</button></form></section></div>
   <div class="bar"><button class="btn alt" data-go="2">Fix something else</button><button class="btn alt" data-tab="progress">See my progress</button></div>`}
 };
@@ -971,41 +980,406 @@ function render(dir=0,focus=true){
 function go(n){const d=Math.sign(n-S.step);S.step=n;S.max=Math.max(S.max,n);S.tab='coach';render(d)}
 const fresh=()=>{S.rec='';S.adapt=[];S.held=[];S.paused=false;S.log=[];S.max=Math.min(S.max,Math.max(2,S.step))};
 
+/*ENGINE*/
+/* ---------------------------------------------------------- video analysis */
+// Everything here runs on this device: sample frames, find 33 body points in each, turn them into angles,
+// find the reps, then test each rep against a target range. Nothing in the clip is uploaded.
+const VISION='/vision/',KP=[0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32];
+const BONES=[[11,12],[23,24],[11,23],[12,24],[11,13],[13,15],[12,14],[14,16],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]];
+const deg=r=>r*180/Math.PI,med=a=>{const s=a.filter(Number.isFinite).sort((x,y)=>x-y),n=s.length;return n?(s[n>>1]+s[(n-1)>>1])/2:NaN},pct=(a,q)=>{const s=a.filter(Number.isFinite).sort((x,y)=>x-y);return s[Math.round((s.length-1)*q)]};
+const V=(a,b)=>a.map((x,i)=>b[i]-x),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),mag=a=>Math.hypot(...a),between=(u,v)=>deg(Math.acos(Math.max(-1,Math.min(1,dot(u,v)/(mag(u)*mag(v)||1)))));
+const wrap=a=>((a+540)%360+360)%360-180;
+const SEG={arm:[11,13,15],leg:[23,25,27],body:[11,23],line:[11,23,27],foot:[25,27,31],all:[11,13,15,23,25,27]};
+
+// A point to follow. Both hands hold a club or bat, so there we use whichever hand is easier to see.
+const spot=(f,i,two)=>{const p=f.p[i];if(!two)return p;const a=f.p[15],b=f.p[16],u=a[2]**2+1e-4,w=b[2]**2+1e-4;return[(a[0]*u+b[0]*w)/(u+w),(a[1]*u+b[1]*w)/(u+w),Math.max(a[2],b[2])]};
+// One frame's measurements. Seen from the side, flat image angles are the most accurate; otherwise use the model's 3D estimate.
+function measure(f,side,flat,two){
+  const o=side==='R'?1:0,P=i=>f.p[i],W=i=>f.w[i],q=i=>flat?P(i).slice(0,2):W(i),mid=(g,a,b)=>g(a).slice(0,flat||g===P?2:3).map((x,i)=>(x+g(b)[i])/2);
+  const j=(a,b,c,s=o)=>between(V(q(b+s),q(a+s)),V(q(b+s),q(c+s)));
+  const sm=mid(P,11,12),hm=mid(P,23,24),dx=sm[0]-hm[0],dy=hm[1]-sm[1],lean=deg(Math.atan2(dx,dy));
+  const yaw=(a,b)=>{const d=V(W(a),W(b));return deg(Math.atan2(d[2],d[0]))};
+  const up=s=>between(V(q(11+s),q(23+s)),V(q(11+s),q(13+s)));
+  const slope=(a,b)=>{const d=V(q(a),q(b));return deg(Math.asin(d[1]/(mag(d)||1)))};
+  // Joints can't fold this far, so such a reading is a tracking slip.
+  const real=(x,min)=>x<min?NaN:x;
+  return{el:real(j(11,13,15),20),el2:j(11,13,15,1-o),kn:real(j(23,25,27),28),kn2:real(j(23,25,27,1-o),28),hip:j(11,23,25),hip2:j(11,23,25,1-o),line:j(11,23,27),up:up(o),up2:up(1-o),
+    lean,thigh:slope(23+o,25+o),shin:between(V(q(27+o),q(25+o)),flat?[0,-1]:[0,-1,0]),fore:between(V(q(13+o),q(15+o)),flat?[0,-1]:[0,-1,0]),
+    ank:j(25,27,31),sYaw:yaw(11,12),hYaw:yaw(23,24),tilt:deg(Math.atan(Math.abs(P(11)[1]-P(12)[1])/(Math.abs(P(11)[0]-P(12)[0])||1))),
+    hx:hm[0],hy:hm[1],sx:sm[0],sy:sm[1],nx:P(0)[0],ny:P(0)[1],wx:spot(f,15+o,two)[0],wy:spot(f,15+o,two)[1],w2x:P(16-o)[0],w2y:P(16-o)[1],ex:P(13+o)[0],ey:P(13+o)[1],shy:P(11+o)[1],shx:P(11+o)[0],kx:P(25+o)[0],ky:P(25+o)[1],k2y:P(26-o)[1],
+    ax:P(27+o)[0],ay:P(27+o)[1],a2x:P(28-o)[0],a2y:P(28-o)[1],heel:P(29+o)[1],toe:P(31+o)[1],
+    feet:Math.hypot(W(27)[0]-W(28)[0],W(27)[2]-W(28)[2])/(mag(V(W(11),W(12)))||1),T:Math.hypot(dx,dy),face:Math.sign(P(31)[0]-P(29)[0]+P(32)[0]-P(30)[0])||1}
+}
+
+/* What to measure. A check is c(id, title, frame, value, low, high, unit, {options}).
+   v(R) reads one rep: R.a start, R.b middle, R.c end, R.m[i] the measurements at sample i. "for" lists the problems it speaks to. */
+const at=(k,i)=>R=>R.m[R[i]][k],span=(k,i='a',j='c')=>R=>{const s=R.m.slice(Math.min(R[i],R[j]),Math.max(R[i],R[j])+1).map(x=>x[k]);return Math.max(...s)-Math.min(...s)};
+const secs=(i,j)=>R=>Math.abs(R.t[R[j]]-R.t[R[i]]),shift=(k,i,j)=>R=>Math.abs(R.m[R[j]][k]-R.m[R[i]][k])/R.T*100;
+const whole=(k,g)=>R=>g(R.all.map(x=>x[k]));
+const c=(id,t,k,v,lo,hi,u,x)=>({id,t,k,v,lo,hi,u,...x});
+const D=(n,s,r,w)=>({n,s,r,w});
+const LOCK=(k='c',f='press')=>c('lock','Lockout',k==='a'?0:2,at('el',k),152,null,'°',{need:'arm',for:'range stuck',ok:'You finish with a nearly straight arm.',lo_:['Stopping short of lockout','Your elbow is still bent at the end of the rep.','Finish every rep with straight elbows.',D('Paused lockouts',3,'8 reps, 1-second hold','Trains the last few inches you are skipping.')]});
+const TEMPO=(i,j,k=1)=>c('tempo','Lowering speed',k,secs(i,j),.9,null,' s',{need:'body',for:'grow form',ok:'You control the weight on the way down.',lo_:['Dropping the weight','You lower faster than you can control, so the muscle gets a break.','Take two to three seconds on the way down.',D('Slow-lower reps',3,'8 reps, 3 seconds down','More time under load with no extra weight.')]});
+const SWAY=(max,k=1)=>c('sway','Body swing',k,span('lean'),null,max,'°',{need:'body',view:'side',for:'form',ok:'Your torso stays quiet, so the right muscle does the work.',hi_:['Swinging to move the weight','Your torso rocks during the rep, so momentum is helping.','Hold your ribs still and move only the working joint.',D('Back-to-the-wall reps',3,'10 reps, lighter','A wall takes the swing away.')]});
+const DRIFT=(max,k=1)=>c('drift','Upper arm movement',k,span('up'),null,max,'°',{need:'arm',view:'side',for:'form grow',ok:'Your upper arm stays in place.',hi_:['Elbow drifts during the rep','Your upper arm swings, so your shoulder takes over part of the lift.','Pin your elbow in place and stop when it wants to move.',D('Elbow-pinned reps',3,'10 reps','Your free hand on your elbow tells you when it moves.')]});
+const BODY=(k=2)=>c('line','Body line',k,R=>Math.min(...R.m.slice(R.a,R.z+1).map(x=>x.line)),160,null,'°',{need:'line',view:'side',for:'form range',ok:'Your shoulders, hips and ankles stay in one line.',lo_:['Losing your body line','Your hips sag or pike out of line with your shoulders and ankles.','Squeeze your glutes and move as one piece.',D('Hard-style planks',4,'15 seconds','Builds the tension that holds your line.')]});
+const EVEN=(k=2)=>c('even','Left and right',k,R=>{const[g,h]=['up','up2'].map(k=>Math.abs(R.m[R.c][k]-R.m[R.a][k]));return Math.min(g,h)<Math.max(g,h)*.4?null:Math.abs(R.m[R.c].up-R.m[R.c].up2)},null,14,'°',{need:'arm',view:'front',for:'form',ok:'Both arms reach nearly the same height.',hi_:['One side is higher','Your arms finish at different heights.','Lead with the lower side and match it.',D('One-arm reps, weaker side first',3,'10 each side','Lets each side do its own work.')]});
+const BEND=(k,p,i,lo,hi,forr,name='Knee bend')=>c('bend',name,p,at(k,i),lo,hi,'°',{need:'leg',for:forr,ok:'You load your legs well.',hi_:['Not enough knee bend','Your legs stay quite straight, so your arms and back have to supply the power.','Sit a little deeper before you go.',D('Sit-and-go reps',3,'8 reps','Links your leg load to the rest of the movement.')],lo_:['Sinking too deep','You drop so low that you lose time and rhythm getting back up.','Use a shorter, quicker dip.',D('Quick-dip reps',3,'8 reps','Teaches a dip you can come out of fast.')]});
+const HEAD=(max,forr,a='a',b='c')=>c('head','Head movement',1,R=>Math.hypot(R.m[R[b]].nx-R.m[R[a]].nx,R.m[R[b]].ny-R.m[R[a]].ny)/R.T*100,null,max,'% of torso',{need:'body',for:forr,ok:'Your head stays steady, so you can find the ball the same way each time.',hi_:['Head moves a lot','Your head travels during the motion, which moves the bottom of your swing with it.','Keep your head still until the ball is gone.',D('Head-still slow swings',3,'8 half-speed reps','A steady head gives you a steady contact point.')]});
+const TURN=(lo,forr)=>c('turn','Shoulder turn',1,R=>R.b-R.a<3?NaN:Math.abs(wrap(R.m[R.b].sYaw-R.m[R.a].sYaw)),lo,null,'°',{rough:1,need:'body',for:forr,ok:'Your shoulders turn well and store power.',lo_:['Short shoulder turn','Your arms go back but your shoulders stop early, so there is less to unwind.','Turn your chest away from the target before you start forward.',D('Cross-arm turns',3,'10 slow reps','Teaches your chest to turn without your arms.')]});
+const REACH=(lo,t,forr,k=2,i='c')=>c('reach',t,k,at('el',i),lo,null,'°',{need:'arm',for:forr,ok:'Your arm gets long at the right moment.',lo_:['Arm stays bent','Your elbow is still bent at the key moment, so you lose reach and speed.','Reach all the way through before you relax your arm.',D('Freeze-the-finish reps',3,'10 reps, hold 1 second','Holding the end shows you if you got there.')]});
+const TRUNK=(k,p,i,lo,hi,forr,t='Body lean')=>c('lean',t,p,R=>Math.abs(R.m[R[i]].lean)>110?NaN:R.m[R[i]].lean*(k||R.dir),lo,hi,'°',{pn:['back','forward'],need:'body',view:'side',for:forr,ok:'Your body angle is in a good place here.',lo_:['Leaning back','Your chest is behind your hips at this point.','Keep your chest over your front foot.',D('Chest-forward slow reps',3,'8 reps','Practices the finish position without speed.')],hi_:['Leaning too far forward','Your chest tips well past your hips at this point.','Stay taller through the movement.',D('Tall-posture slow reps',3,'8 reps','Practices balance before you add speed.')]});
+const DEPTH=(k,p,hi,forr='range',t='Depth',need='arm')=>c('depth',t,p,at(k,'c'),null,hi,'°',{need,for:forr,ok:'You use a full range on your working reps.',hi_:['Turning around early','You reverse before you reach full range.','Go a little further and own that position.',D('Paused full-range reps',3,'6 reps, 1-second pause','Builds control in the part you are skipping.')]});
+const LONG=(p=0,k='el',t='Full stretch',lo=150,need='arm')=>c('long',t,p,at(k,'a'),lo,null,'°',{need,for:'range grow stuck',ok:'You start from a long position.',lo_:['Skipping the stretch','You begin the next rep before you straighten fully.','Get all the way long between reps.',D('Dead-stop reps',3,'8 reps, lighter','Restarting each rep from long makes the range honest.')]});
+const STANCE=(hi,forr)=>c('stance','Knee bend in your stance',0,whole('kn',a=>med(a)),null,hi,'°',{need:'leg',for:forr,ok:'You stay low and ready to move.',hi_:['Standing too tall','Your legs stay fairly straight, so you have to drop before you can move.','Lower your hips and keep them there.',D('Low-stance holds',4,'20 seconds','Builds the legs to stay down.')]});
+const LEVEL=(max,forr)=>c('level','Hip height changes',1,R=>(pct(R.all.map(x=>x.hy),.9)-pct(R.all.map(x=>x.hy),.1))/R.T*100,null,max,'% of torso',{need:'body',for:forr,ok:'Your hips stay level as you move.',hi_:['Bobbing up and down','Your hips rise and fall as you move, which costs you a beat each time.','Move sideways without letting your head rise.',D('Under-the-string moves',3,'20 seconds','A string at head height keeps you level.')]});
+
+const swing=(o,...ch)=>({kind:'swing',by:'wrist',names:['Setup','Load','Contact'],...o,ch});
+const lift=(drive,min,names,...ch)=>({kind:'rep',drive,min,names,ch});
+const SPEC={
+ shot:{kind:'shot',by:'wrist',names:['Dip','Set','Release'],ch:[
+   BEND('kn',0,'a',100,148,'short'),
+   REACH(150,'Arm extension at release','short side long'),
+   c('high','Release height',2,at('up','c'),118,null,'°',{need:'arm',for:'long short side',ok:'Your arm finishes high, which gives the ball arc.',lo_:['Low release','Your arm finishes out in front instead of up, so the shot comes out flat.','Finish high, as if you are reaching into the rim from above.',D('High-arc form shots',3,'10 makes from 6 ft','Teaches you to trade forward push for height.')]}),
+   c('drift2','Sideways drift',2,shift('hx','a','c'),null,45,'% of torso',{need:'body',for:'fade side',ok:'You go up and come down close to the same spot.',hi_:['Drifting on the shot','Your hips travel between the dip and the release, so your aim moves too.','Push the floor evenly and land where you took off.',D('Stick-the-landing shots',3,'8 reps, hold 2 seconds','Holding the landing tells you if you jumped straight.')]}),
+   c('pause','Dip to release',1,secs('a','c'),null,.95,' s',{need:'body',for:'short',ok:'Your legs and arms work as one motion.',hi_:['Slow from dip to release','Your leg drive is spent before the ball leaves your hand.','Let the ball and your legs rise together with no stop.',D('Dip-and-go one-motion shots',3,'8 reps from 8 ft','Links leg drive to release so power is not lost.')]})]},
+ layup:swing({kind:'shot',names:['Gather','Takeoff','Finish']},REACH(145,'Reach at the finish','hard weak'),c('knee','Knee drive',2,R=>Math.min(...R.m.slice(R.a,R.c+1).map(x=>Math.min(x.hip,x.hip2))),null,125,'°',{need:'leg',for:'balance',ok:'Your knee drives up and lifts you.',hi_:['Weak knee drive','Your free knee stays low, so you jump out instead of up.','Drive your knee toward the rim.',D('One-step knee-drive layups',3,'8 each side','Links the last step to a high knee.')]}),TRUNK(0,2,'c',-18,28,'balance hard')),
+ dribble:{kind:'hold',names:['Early','Middle','Late'],ch:[STANCE(155,'upright lose'),LEVEL(38,'upright'),c('fold','Chest position',0,whole('lean',a=>med(a.map(Math.abs))),null,45,'°',{need:'body',view:'side',for:'look',ok:'Your chest stays up enough to see the floor.',hi_:['Folded over the ball','Your chest drops, and your eyes go with it.','Bend from your knees and keep your chest up.',D('Eyes-up dribbling',3,'30 seconds each hand','Pick a spot on the wall and never look away.')]})]},
+ defend:{kind:'hold',names:['Early','Middle','Late'],ch:[STANCE(140,'tall beat'),LEVEL(32,'tall'),c('base','Narrowest foot spacing',1,whole('feet',a=>pct(a,.1)),.8,null,'× shoulders',{need:'leg',for:'feet beat',ok:'Your feet keep a wide base.',lo_:['Feet come together','Your feet almost meet between slides, so you can’t change direction.','Keep your feet at least shoulder width apart.',D('Band-resisted slides',3,'8 each side','A light band reminds you to stay wide.')]})]},
+ chestpass:swing({names:['Load','Step','Release']},REACH(150,'Arm extension','off slow'),c('step','Step into it',1,R=>(R.m[R.c].feet-R.m[R.a].feet)*100,15,null,'% wider',{rough:1,need:'leg',for:'slow',ok:'You step into the pass.',lo_:['No step','Your feet stay put, so your arms supply all the speed.','Step first, then push.',D('Step-and-snap passes',3,'12 reps','Puts leg drive into every pass.')]}),c('wind','Load time',0,secs('b','c'),null,.7,' s',{need:'arm',for:'tip',ok:'You get rid of it quickly.',hi_:['Long wind-up','You pull the ball back before you pass, and that tips off the defender.','Pass from where you catch it.',D('Catch-and-pass, no dip',3,'12 reps','Removes the wind-up that gives you away.')]})),
+ golfswing:swing({low:.55,two:1,names:['Setup','Top','Impact']},TURN(60,'dist slice'),HEAD(38,'fat slice'),c('lead','Lead arm at impact',2,at('lead','c'),145,null,'°',{need:'arm',for:'fat dist',ok:'Your lead arm is long through the ball.',lo_:['Lead arm collapses','Your front elbow bends through the ball, which moves the low point around.','Keep your front arm long past the ball.',D('Lead-arm-only swings',3,'8 half swings','Makes you feel a long front arm.')]}),c('weight','Move toward the target',2,R=>(R.m[R.c].hx-R.m[R.b].hx)*R.go/R.T*100,4,null,'% of torso',{pn:['away from the target','toward the target'],need:'body',view:'front',for:'fat dist slice',ok:'Your hips move toward the target before you hit.',lo_:['Weight stays back','Your hips don’t move toward the target on the way down, so you hit behind the ball.','Finish with your chest over your front foot.',D('Step-through swings',3,'8 reps','Teaches your body to lead and your arms to follow.')]})),
+ chip:swing({low:.55,two:1,names:['Setup','Back','Through']},HEAD(24,'chunk blade'),c('lead','Lead arm through the ball',2,at('lead','c'),145,null,'°',{need:'arm',for:'blade',ok:'Your hands keep leading the club.',lo_:['Lead arm folds','Your front elbow bends at the ball, so the club passes your hands.','Keep your chest turning so your hands lead.',D('Towel-under-arms chips',3,'10 balls','Keeps your arms and chest working as one.')]}),c('weight','Weight at impact',2,R=>(R.m[R.c].hx-R.m[R.a].hx)*R.go/R.T*100,-3,null,'% of torso',{pn:['away from the target','toward the target'],need:'body',view:'front',for:'chunk',ok:'You stay on your front foot.',lo_:['Weight drifts back','You lean away from the target to help the ball up.','Keep your weight on your front foot from start to finish.',D('Front-foot chips',3,'10 balls','Your back toe barely touches, so you can’t lean away.')]})),
+ putt:swing({low:.55,two:1,names:['Setup','Back','Through']},HEAD(9,'short line'),c('quiet','Lower body movement',1,shift('hx','a','c'),null,8,'% of torso',{need:'body',for:'speed line',ok:'Your lower body stays still.',hi_:['Hips move during the stroke','Your body slides, so the putter doesn’t come back to the same place.','Keep everything below your chest still.',D('Feet-together putts',3,'10 putts from 4 ft','A narrow base shows any sway.')]}),c('arms','Elbow change',2,R=>Math.abs(R.m[R.c].el-R.m[R.a].el),null,14,'°',{need:'arm',for:'line speed',ok:'Your arms keep their shape.',hi_:['Arms change shape','Your elbow bends or straightens during the stroke, so the face turns.','Rock your shoulders and keep your arm shape.',D('Ball-between-forearms putts',3,'10 putts','The ball drops if your arms change shape.')]})),
+ qb:swing({names:['Load','Release','Finish'],pre:'load',late:1},c('slot','Elbow height in the load',0,at('up','a'),70,null,'°',{need:'arm',for:'high wobble',ok:'Your elbow is up near shoulder height.',lo_:['Elbow starts low','Your elbow sits well below your shoulder, so you push the ball.','Bring your elbow up level with your shoulder.',D('One-knee throws',3,'12 throws','Takes away your legs so you can feel your arm slot.')]}),REACH(140,'Arm at release','power wobble',1,'b'),TRUNK(0,2,'c',5,60,'high power','Forward lean at the finish'),c('stride','Stride',1,at('feet','b'),1.1,null,'× shoulders',{rough:1,need:'leg',for:'power',ok:'You step into the throw.',lo_:['Short stride','Your feet stay close together, so your arm works alone.','Step toward your target, then throw.',D('Step-and-throw',3,'10 throws','Teaches your lower body to start the throw.')]})),
+ catch:{kind:'hold',names:['Early','Middle','Late'],ch:[c('out','Furthest reach',1,whole('el',a=>pct(a,.95)),140,null,'°',{need:'arm',for:'drop',ok:'You reach out to meet the ball.',lo_:['Catching close to your body','Your arms stay bent, so the ball gets into your chest.','Reach out and catch it with your fingertips.',D('Wall-ball hand catches',3,'15 catches','Quick reps for hands away from your body.')]}),c('tuck','Tightest tuck',2,whole('el',a=>pct(a,.05)),null,95,'°',{need:'arm',for:'secure',ok:'You bring the ball in tight.',hi_:['Loose tuck','Your elbow stays open after the catch.','Pull the ball tight to your ribs before you turn.',D('Catch, tuck, turn',3,'10 reps','Makes the tuck a habit.')]}),STANCE(165,'deep')]},
+ start:{kind:'start',by:'hip',names:['Set','First push','Drive'],ch:[c('angle','Body angle on the first push',1,R=>Math.abs(R.m[R.b].lean),32,75,'°',{need:'body',view:'side',for:'up slow',ok:'You push out at a strong forward angle.',lo_:['Standing up too soon','Your chest is already high on the first push.','Keep your chest over your knees for the first few steps.',D('Wall-drive holds',3,'5 each leg','Teaches the body angle you need.')],hi_:['Falling forward','You are so low that you stumble instead of push.','Push up and out, not down.',D('Falling starts',4,'10 yards','Finds the lean you can control.')]}),c('push','Push-leg extension',1,R=>Math.max(...R.m.slice(R.a,R.z+1).map(x=>Math.max(x.kn,x.kn2))),155,null,'°',{need:'leg',for:'slow',ok:'You push until your leg is long.',lo_:['Short first push','Your back foot leaves the ground before your leg is straight.','Push the ground away until your leg is long.',D('Broad jumps',3,'4 reps','Builds a full push.')]}),c('rise','Rise in the first second',2,R=>Math.abs(R.m[R.a].lean)-Math.abs(R.m[R.z].lean),null,45,'°',{pn:['lower','taller'],need:'body',view:'side',for:'up slip',ok:'You come up gradually.',hi_:['Popping upright','Your chest comes up all at once.','Rise a little with each step.',D('Ten-yard starts',5,'1 rep, full rest','Quality starts while you are fresh.')]})]},
+ forehand:swing({low:.05,names:['Setup','Take-back','Contact']},TURN(35,'late'),BEND('kn',1,'b',null,160,'net'),c('fin','Finish height',2,R=>(R.m[R.z].shy-R.m[R.z].wy)/R.T*100,-10,null,'% of torso',{pn:['below your shoulder','above your shoulder'],need:'arm',for:'long net',ok:'You swing up and finish high.',lo_:['Low finish','Your hand stops below your shoulder, so there is less spin and lift.','Finish with your hand up by your shoulder.',D('Finish-and-hold swings',3,'10 balls','Holding the finish proves you completed it.')]})),
+ bat:swing({two:1,names:['Stance','Load','Contact']},TURN(18,'late'),HEAD(42,'under'),BEND('kn',1,'b',null,162,'ground under'),REACH(125,'Arms at contact','ground under')),
+ serve:swing({names:['Trophy','Contact','Finish'],pre:'load',late:1},c('trophy','Elbow height in the trophy',0,at('up','a'),70,null,'°',{need:'arm',for:'weak toss',ok:'Your hitting elbow is up and loaded.',lo_:['Elbow drops','Your elbow hangs low, so you lose the throwing action.','Lift your elbow level with your shoulder.',D('Trophy-pose throws',3,'10 throws','Trains the loaded position without a racket.')]}),c('top','Arm at contact',1,at('el','b'),145,null,'°',{need:'arm',for:'net',ok:'You hit with a long arm.',lo_:['Bent arm at contact','You let the ball drop, so you hit it with a bent arm.','Reach up and hit it at the top.',D('Fence-reach serves',3,'8 slow reps','Shows you how high you can reach.')]}),BEND('kn',0,'k',null,155,'weak')),
+ volley:swing({names:['Ready','Preparation','Contact']},c('back','Take-back size',1,R=>Math.hypot(R.m[R.b].wx-R.m[R.a].wx,R.m[R.b].wy-R.m[R.a].wy)/R.T*100,null,75,'% of torso',{need:'arm',for:'swing pop',ok:'Your take-back is short.',hi_:['Swinging at it','Your hand travels far before contact, so timing has to be perfect.','Block the ball. Don’t swing at it.',D('Back-to-the-fence volleys',3,'12 balls','The fence stops you from taking the racket back.')]}),BEND('kn',1,'b',null,158,'slow pop'),TRUNK(0,2,'c',-5,40,'pop')),
+ pitch:swing({names:['Load','Release','Finish'],pre:'load',late:1},c('slot','Elbow height in the load',0,at('up','a'),70,null,'°',{need:'arm',for:'velo wild',ok:'Your elbow is near shoulder height on time.',lo_:['Elbow is late','Your elbow is still low when you start forward.','Get your elbow up as your front foot lands.',D('Rocker throws',3,'10 easy throws','Builds arm timing at low effort.')]}),c('stride','Stride',1,at('feet','b'),1.5,null,'× shoulders',{rough:1,need:'leg',for:'velo',ok:'You use a long stride.',lo_:['Short stride','Your feet stay close, so less of your weight gets into the throw.','Push off and reach with your front foot.',D('Walking-stride throws',3,'8 throws','Adds momentum through your legs.')]}),TRUNK(0,2,'c',15,85,'high','Forward lean at the finish')),
+ field:{kind:'hold',names:['Early','Middle','Late'],ch:[c('low','Lowest knee bend',1,whole('kn',a=>pct(a,.05)),null,125,'°',{need:'leg',for:'under',ok:'You get down to the ball with your legs.',hi_:['Staying too high','Your legs stay fairly straight, so your glove has to drop to the ball.','Bend your knees and get your glove down early.',D('Rolled short hops',3,'12 reps','Trains you to begin low.')]}),c('hands','Lowest hand',1,R=>pct(R.all.map(x=>(x.wy-x.ky)/R.T*100),.95),0,null,'% of torso',{pn:['above your knees','below your knees'],need:'arm',for:'under',ok:'Your hands get below your knees.',lo_:['Hands stay high','Your hands never get below your knees.','Start with your glove on the ground and work up.',D('Glove-down holds',3,'10 reps','Builds a low starting point.')]}),STANCE(165,'late')]},
+ shoot:swing({by:'ankle',names:['Backswing','Contact','Follow-through'],late:1,pre:'back'},c('plant','Plant-knee bend',1,at('kn2','b'),null,168,'°',{need:'leg',for:'over wide power low weak',ok:'Your standing leg is bent and stable.',hi_:['Stiff plant leg','Your standing leg is almost straight, so you tip away from the ball.','Bend your standing knee as it lands.',D('Plant-and-freeze kicks',3,'8 kicks','Teaches a steady standing leg.')]}),TRUNK(0,1,'b',-14,35,'over short low power'),c('back','Backswing',0,at('kn','a'),null,115,'°',{need:'leg',for:'power short weak',ok:'Your heel comes up behind you and loads the kick.',hi_:['Short backswing','Your kicking knee doesn’t bend much, so there is less speed to use.','Bring your heel up toward your backside.',D('Heel-up walk-throughs',3,'10 swings','Loads the leg with no ball.')]}),c('thru','Follow-through',2,at('hip','c'),null,150,'°',{need:'leg',for:'wide short weak',ok:'Your leg keeps going after contact.',hi_:['Stopping at the ball','Your leg slows down right after contact.','Swing through the ball toward the target.',D('Step-through kicks',3,'8 kicks','Lands you on your kicking foot.')]})),
+ kpass:swing({by:'ankle',names:['Backswing','Contact','Follow-through'],late:1,pre:'back'},c('plant','Plant-knee bend',1,at('kn2','b'),null,168,'°',{need:'leg',for:'off air',ok:'Your standing leg is bent and stable.',hi_:['Stiff plant leg','Your standing leg is almost straight, so your pass loses its aim.','Bend your standing knee as it lands.',D('Plant-and-freeze passes',3,'10 passes','Teaches a steady standing leg.')]}),TRUNK(0,1,'b',-10,35,'air lift'),c('thru','Follow-through',2,at('hip','c'),null,165,'°',{need:'leg',for:'soft',ok:'Your foot passes through the ball.',hi_:['Stopping at the ball','Your foot slows down right at contact.','Pass through the ball, not to it.',D('Wall passes, long finish',3,'12 each foot','Teaches you to keep going.')]})),
+ touch:{kind:'hold',names:['Early','Middle','Late'],ch:[STANCE(162,'away slow'),LEVEL(45,'slow'),c('bal','Body lean',1,whole('lean',a=>med(a.map(Math.abs))),null,32,'°',{need:'body',view:'side',for:'away',ok:'You stay balanced over the ball.',hi_:['Bent over the ball','You reach for the ball with your chest down.','Bend your knees and keep your chest up.',D('Juggling',3,'1 minute','Many light touches with good balance.')]})]},
+ throwin:swing({names:['Load','Release','Finish'],pre:'load',late:1},c('arch','Lean-back in the load',0,R=>-R.m[R.a].lean*R.dir,4,null,'°',{pn:['forward','back'],need:'body',view:'side',for:'short',ok:'You lean back to load your trunk.',lo_:['No lean-back','Your body stays upright, so your arms do all the work.','Lean back, then lead with your hips.',D('Kneeling overhead throws',3,'8 throws','Builds trunk power without your legs.')]}),REACH(135,'Arms at release','short',1,'b'),c('over','Arms overhead',1,at('up','b'),110,null,'°',{need:'arm',for:'foul',ok:'The ball travels over your head.',lo_:['Release is low','The ball comes out in front of your face instead of over your head.','Let go just past the top of your head.',D('Pause-at-the-top throws',3,'8 throws','Makes the legal position automatic.')]})),
+
+ squat:lift(m=>m.kn,35,['Top','Halfway','Bottom'],c('depth','Depth',2,at('thigh','c'),null,18,'° above parallel',{need:'leg',for:'range stuck',zero:1,ok:'Your hips get down to about knee height.',hi_:['Turning around above parallel','Your hips stop higher than your knees.','Sit down between your feet and own the bottom.',D('Paused goblet squats',3,'8 reps, 2-second pause','The front weight helps you sit deeper.')]}),c('lean','Torso lean at the bottom',2,R=>Math.abs(R.m[R.c].lean),null,48,'°',{need:'body',view:'side',for:'form stuck',ok:'Your chest stays up at the bottom.',hi_:['Chest drops forward','Your torso tips a long way forward at the bottom.','Bend your knees and hips together, and keep your upper back tight.',D('Tempo front-loaded squats',3,'6 reps, 3 seconds down','Weight in front rewards a tall chest.')]}),TEMPO('a','c'),c('same','Depth from rep to rep',2,null,null,9,'° apart',{across:R=>R.m[R.c].kn,need:'leg',for:'form',ok:'Every rep reaches nearly the same depth.',hi_:['Depth changes each rep','Some reps are clearly higher than others.','Pick one depth and hit it every time.',D('Box-target squats',3,'6 reps','A box gives every rep the same finish.')]})),
+ hinge:lift(m=>m.hip,35,['Top','Halfway','Bottom'],c('lock','Lockout',0,at('hip','a'),160,null,'°',{need:'leg',for:'form stuck',ok:'You stand all the way up.',lo_:['Not finishing tall','Your hips are still bent at the top.','Squeeze your glutes and stand all the way up.',D('Paused lockouts',3,'6 reps, 2-second hold','Builds the last part of the lift.')]}),c('knees','Knee bend at the bottom',2,at('kn','c'),90,168,'°',{need:'leg',for:'range form',ok:'Your hips do most of the bending.',lo_:['Squatting the weight','Your knees bend so much that your hips can’t load.','Push your hips back before your knees bend.',D('Wall-touch hinges',3,'10 reps','A wall behind you teaches your hips where to go.')],hi_:['Legs locked straight','Your knees barely bend, which puts the reach on your back.','Soften your knees, then push your hips back.',D('Soft-knee Romanian deadlifts',3,'8 reps, lighter','Finds the knee bend that loads your hips.')]}),c('close','Weight distance from your leg',1,R=>Math.abs(R.m[R.b].wx-(R.m[R.b].kx+R.m[R.b].ax)/2)/R.T*100,null,42,'% of torso',{need:'arm',view:'side',for:'form stuck',ok:'The weight travels close to your legs.',hi_:['Weight drifts away','Your hands swing out in front of your legs, which makes the lift heavier on your back.','Keep the weight close enough to brush your legs.',D('Paused below-knee deadlifts',3,'4 reps, lighter','Teaches you to hold the weight in close.')]})),
+ lunge:lift(m=>m.kn,35,['Top','Halfway','Bottom'],c('depth','Front-knee bend',2,at('kn','c'),null,112,'°',{need:'leg',for:'range stuck',ok:'You lower into a full lunge.',hi_:['Stopping high','You turn around well before the bottom.','Lower straight down until your back knee is just off the floor.',D('Pad-touch split squats',3,'8 each leg','A pad on the floor gives you a clear target.')]}),c('lean','Torso lean',2,R=>Math.abs(R.m[R.c].lean),null,30,'°',{need:'body',view:'side',for:'form',ok:'Your chest stays tall.',hi_:['Tipping forward','Your chest falls toward your front knee.','Drop straight down with your chest up.',D('Supported split squats',3,'8 each leg','A hand on a rack takes balance out of it.')]}),TEMPO('a','c')),
+ hpress:lift(m=>m.el,35,['Lockout','Halfway','Bottom'],DEPTH('el',2,98),LOCK('a'),c('stack','Forearm at the bottom',2,at('fore','c'),null,22,'° from vertical',{need:'arm',for:'form stuck',ok:'Your wrist is stacked over your elbow.',hi_:['Forearm is tilted','Your wrist isn’t over your elbow at the bottom, so force leaks sideways.','Touch lower or adjust your grip until your forearm is vertical.',D('Paused presses',3,'6 reps, 1-second pause','Gives you time to find a stacked position.')]}),TEMPO('a','c')),
+ pushup:lift(m=>m.el,35,['Top','Halfway','Bottom'],DEPTH('el',2,102),LOCK('a'),BODY(),TEMPO('a','c')),
+ ohp:lift(m=>-m.el,35,['Start','Halfway','Lockout'],LOCK('c'),c('over','Arms overhead',2,at('up','c'),150,null,'°',{need:'arm',for:'range',ok:'You finish with the weight over your body.',lo_:['Weight finishes in front','Your arms stop in front of your head at the top.','Finish with your biceps near your ears, if that is comfortable.',D('Half-kneeling landmine press',3,'8 each side','Trains the reach at a friendlier angle.')]}),c('back','Lean-back',1,R=>Math.max(...R.m.slice(R.a,R.c+1).map(x=>-x.lean*x.face)),null,16,'°',{need:'body',view:'side',for:'form stuck',ok:'Your ribs stay down.',hi_:['Leaning back','You lean away and turn it into an incline press.','Squeeze your glutes and keep your ribs down.',D('Seated dumbbell press',3,'8–10 reps','Back support keeps you honest.')]}),TEMPO('c','z')),
+ vpull:lift(m=>m.el,40,['Hang','Halfway','Top'],LONG(),DEPTH('el',2,82,'range stuck','Top position'),c('kick','Body swing',1,span('hip'),null,38,'°',{need:'leg',for:'form',ok:'Your body stays quiet as you pull.',hi_:['Kicking to get up','Your legs swing to help you through the pull.','Cross your ankles, squeeze your glutes and stay still.',D('Slow-lower pull-ups',3,'4 reps, 5 seconds down','Builds control through the whole pull.')]}),TEMPO('c','z')),
+ row:lift(m=>m.el,30,['Reach','Halfway','Squeeze'],LONG(0,'el','Full reach',145),DEPTH('el',2,100,'range stuck','Squeeze'),SWAY(16),TEMPO('c','z')),
+ curl:lift(m=>m.el,45,['Bottom','Halfway','Top'],LONG(0,'el','Full stretch',145),DEPTH('el',2,70,'range grow','Top squeeze'),DRIFT(30,2),SWAY(12),TEMPO('c','z',2)),
+ triceps:lift(m=>-m.el,35,['Start','Halfway','Lockout'],LOCK('c'),DRIFT(24),SWAY(12),TEMPO('c','z',2)),
+ lateral:lift(m=>-Math.max(m.up,m.up2),35,['Bottom','Halfway','Top'],c('height','Arm height',2,R=>Math.max(R.m[R.c].up,R.m[R.c].up2),72,115,'°',{need:'arm',for:'range',ok:'You raise to about shoulder height.',lo_:['Stopping low','The weights stop well below shoulder height.','Raise until your arms are about level with your shoulders, if comfortable.',D('Lighter full-range raises',3,'12 reps','A lighter weight lets you reach the top.')],hi_:['Going past shoulder height','Your arms rise well above your shoulders, so your traps take over.','Stop when your arms are level.',D('Paused raises',3,'10 reps, 1-second hold','Teaches you where level is.')]}),EVEN(),SWAY(12),TEMPO('c','z',2)),
+ fly:lift(m=>-Math.abs(m.wx-m.w2x)/m.T*60,30,['Close','Halfway','Open'],c('shape','Elbow change',1,span('el'),null,38,'°',{need:'arm',for:'form',ok:'You keep the same elbow bend.',hi_:['Turning it into a press','Your elbows bend and straighten during the rep.','Set your elbow bend and keep it.',D('Lighter cable fly',3,'12–15 reps','Less load helps you hold your arm shape.')]}),TEMPO('a','c'),EVEN()),
+ dip:lift(m=>m.el,30,['Top','Halfway','Bottom'],DEPTH('el',2,105),LOCK('a'),TEMPO('a','c')),
+ thrust:lift(m=>-m.hip,25,['Bottom','Halfway','Top'],c('lock','Hip lockout',2,at('hip','c'),158,null,'°',{need:'leg',view:'side',for:'range stuck',ok:'Your hips finish level.',lo_:['Hips stop low','You finish below a flat line from knee to shoulder.','Push up until your body is level, then squeeze.',D('Paused hip thrusts',3,'8 reps, 2-second hold','Builds the lockout you are missing.')]}),c('shinv','Shin angle at the top',2,at('shin','c'),null,20,'° from vertical',{need:'leg',view:'side',for:'form grow',ok:'Your shins are close to vertical.',hi_:['Feet in the wrong spot','Your shins are tilted at the top, so your quads or hamstrings take over.','Move your feet until your shins are vertical at the top.',D('Bodyweight bridge, foot check',2,'12 reps','Finds your foot position before you add weight.')]}),TEMPO('c','z',2)),
+ legext:lift(m=>-m.kn,35,['Start','Halfway','Top'],c('lock','Top position',2,at('kn','c'),155,null,'°',{need:'leg',for:'range',ok:'You straighten your knee fully.',lo_:['Stopping short of straight','You lower before your knee straightens.','Squeeze at the top for one second.',D('Extensions with a hold',3,'12 reps, 1-second squeeze','Trains the top of the range.')]}),c('pin','Hip movement',1,span('hip'),null,20,'°',{need:'leg',view:'side',for:'form',ok:'You stay down in the seat.',hi_:['Hips lift off the seat','You rock to finish reps.','Hold the handles and stay pinned to the seat.',D('One-leg extensions',3,'10 each leg','Lighter weight, better control.')]}),TEMPO('c','z',2)),
+ legcurl:lift(m=>m.kn,35,['Start','Halfway','Squeeze'],DEPTH('kn',2,95,'range','Squeeze','leg'),LONG(0,'kn','Long start',150,'leg'),TEMPO('c','z',2)),
+ calf:lift(m=>-m.ank,14,['Bottom','Halfway','Top'],c('rise','Heel travel',2,span('ank','a','c'),24,null,'°',{rough:1,need:'foot',view:'side',for:'range',ok:'You move through a good ankle range.',lo_:['Small range','Your heels only travel part of the way.','Rise as high as you can and hold for one second.',D('Single-leg calf raises',3,'10 each leg','Lets you focus on full height.')]}),c('still','Knee movement',1,span('kn'),null,16,'°',{need:'leg',for:'form',ok:'Your knees stay steady.',hi_:['Knees bend to help','A small dip turns the raise into a hop.','Keep your legs long and still.',D('Hands-on-wall calf raises',3,'12 reps','Support lets you stay strict.')]}),TEMPO('c','z',2)),
+ plank:{kind:'hold',lie:1,names:['Early','Middle','Late'],ch:[c('line','Average body line',1,whole('line',a=>med(a)),160,null,'°',{need:'line',view:'side',for:'range form',ok:'Your shoulders, hips and ankles stay in one line.',lo_:['Out of line','Your hips sit above or below the line from shoulder to ankle.','Squeeze your glutes and tuck your ribs down.',D('Short, hard planks',5,'10 seconds','Better tension beats a longer hold.')]}),c('fade','Change by the end',2,R=>{const a=R.all.map(x=>x.line),n=Math.ceil(a.length/3);return Math.abs(med(a.slice(0,n))-med(a.slice(-n)))},null,8,'°',{need:'line',view:'side',for:'form',ok:'You hold the same position from start to finish.',hi_:['Position slips late','Your body line changes by the end.','Stop the set when your hips move.',D('Dead bugs',3,'8 each side','Trains the same control on your back.')]})]},
+ core:lift(m=>m.hip,14,['Start','Halfway','Top'],c('curl','Trunk curl',2,span('hip','a','c'),20,null,'°',{need:'body',view:'side',for:'range grow',ok:'Your trunk moves through a real range.',lo_:['Only a small curl','Your shoulders barely leave the floor.','Bring your ribs toward your hips.',D('Exhale crunches',3,'10 slow reps','Breathing out helps you curl further.')]}),c('up2','Time to curl up',1,secs('a','c'),.6,null,' s',{need:'body',for:'form grow',ok:'You move without momentum.',lo_:['Using momentum','You swing up faster than your abs can control.','Take two seconds each way.',D('Dead bugs',3,'8 each side','Teaches control before speed.')]}),{...TEMPO('c','z',2),t:'Lowering speed'}),
+ oly:{kind:'shot',by:'wrist',names:['Start','Pull','Catch'],late:1,ch:[c('ext','Full extension',1,R=>Math.max(...R.m.slice(R.a,R.c+1).map(x=>x.hip)),162,null,'°',{need:'leg',for:'form grow',ok:'You reach a tall position before you go under.',lo_:['Cutting the pull short','You go under the bar before your hips open fully.','Stand all the way up before you pull under.',D('Tall pulls',4,'3 reps','Teaches you to finish the leg drive.')]}),c('low','Catch knee bend',2,R=>Math.min(...R.m.slice(R.b,R.z+1).map(x=>x.kn)),null,140,'°',{need:'leg',for:'range',ok:'You bend your legs to receive the bar.',hi_:['Catching high','You catch with fairly straight legs, which limits the weight.','Pull yourself under and meet the bar lower.',D('Tall cleans',4,'3 reps, light','Teaches you to move under the bar fast.')]})]},
+ carry:{kind:'hold',names:['Early','Middle','Late'],ch:[c('tall','Torso lean',1,whole('lean',a=>med(a.map(Math.abs))),null,12,'°',{need:'body',for:'form',ok:'You stay tall under the weight.',hi_:['Leaning','Your torso tilts to hold the weight.','Walk as if you are balancing a book on your head.',D('One-side carries',3,'20 yards each side','Builds the strength that keeps you upright.')]}),c('lev','Shoulder tilt',1,whole('tilt',a=>med(a)),null,8,'°',{need:'body',view:'front',for:'form',ok:'Your shoulders stay level.',hi_:['Shoulders are uneven','One shoulder hangs lower than the other.','Pull the low shoulder up to match.',D('Paused shrugs',3,'10 reps, 2-second hold','Evens out both sides.')]})]}
+};
+SPEC.incline=SPEC.hpress;SPEC.backhand=SPEC.forehand;SPEC.place=SPEC.shoot;
+
+class Unread extends Error{constructor(t,tip){super(t);this.tip=tip}}
+const TIPS={see:'Keep your whole body in frame, with good light and nobody walking in front of you.',move:'Record a few full reps and keep the camera still.',angle:'Move the phone to the spot in the diagram above and record again.'};
+
+/* sampling: a steady pass over the clip, then a closer look around the fastest moment */
+let model=null;
+function loadModel(){return model||=(async()=>{
+  const{FilesetResolver,PoseLandmarker}=await import(VISION+'vision_bundle.mjs'),fs=await FilesetResolver.forVisionTasks(VISION+'wasm'),o=d=>({baseOptions:{modelAssetPath:VISION+'pose_landmarker_full.task',delegate:d},runningMode:'IMAGE',numPoses:2,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5});
+  try{const lm=await PoseLandmarker.createFromOptions(fs,o('GPU')),x=document.createElement('canvas');x.width=x.height=64;x.getContext('2d').fillRect(0,0,64,64);lm.detect(x);return lm}catch{return PoseLandmarker.createFromOptions(fs,o('CPU'))}
+})().catch(e=>{model=null;throw e})}
+const once=(el,ev,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>done(no,new Error('timeout')),ms),y=()=>done(ok),n=()=>done(no,new Error('media')),done=(f,x)=>{clearTimeout(t);el.removeEventListener(ev,y);el.removeEventListener('error',n);f(x)};el.addEventListener(ev,y);el.addEventListener('error',n)});
+async function readFrames(v,times,pick,cv,prev,tick){
+  const out=[],g=cv.getContext('2d',{willReadFrequently:true}),lm=await loadModel(),tc=document.createElement('canvas');tc.width=24;tc.height=14;const tg=tc.getContext('2d',{willReadFrequently:true});let th=null,cut=false;
+  for(const t of times){
+    if(Math.abs(v.currentTime-t)>.001){const s=once(v,'seeked',6000);v.currentTime=t;await s}
+    g.drawImage(v,0,0,cv.width,cv.height);
+    // A sudden change of the whole picture is an edit in the video, so movement can't be followed across it.
+    tg.drawImage(cv,0,0,24,14);const px=tg.getImageData(0,0,24,14).data,now=[];for(let i=0;i<px.length;i+=4)now.push((px[i]+px[i+1]+px[i+2])/3);
+    if(th&&now.reduce((a,x,i)=>a+Math.abs(x-th[i]),0)/now.length>30){cut=true;prev.x=null}th=now;
+    const r=lm.detect(cv);let best=null,bs=-1;
+    r.landmarks.forEach((L,i)=>{const p=L.map(q=>[q.x*cv.width,q.y*cv.height,q.x<-.02||q.x>1.02||q.y<-.02||q.y>1.02?0:q.visibility??1]),x=(p[23][0]+p[24][0])/2,y=(p[23][1]+p[24][1])/2,flat=Math.abs((p[11][0]+p[12][0])/2-x)>Math.abs((p[11][1]+p[12][1])/2-y),size=Math.hypot((p[11][0]+p[12][0])/2-x,(p[11][1]+p[12][1])/2-y)+1;
+      // Stay with the same person: prefer the biggest at first, then whoever is closest to the last position.
+      const sc=prev.x==null?size*(pick&&flat?4:1):1e4-Math.hypot(x-prev.x,y-prev.y)-Math.abs(size-prev.s);if(sc>bs){bs=sc;best={t,p,w:r.worldLandmarks[i].map(q=>[q.x,q.y,q.z]),x,y,size}}});
+    if(best){
+      const l=out.at(-1);best.cut=cut||!!l&&(t-l.t>.7||Math.hypot(best.x-l.x,best.y-l.y)/l.size>1.2+14*(t-l.t)||Math.max(best.size/l.size,l.size/best.size)>1.7);cut=false;
+      prev.x=best.x;prev.y=best.y;prev.s=best.size;out.push(best)}
+    await tick(best)
+  }
+  return out
+}
+// Median of three removes one-frame jumps without flattening fast moves.
+function steady(fs){const m3=(a,b,c)=>Math.max(Math.min(a,b),Math.min(Math.max(a,b),c));
+  return fs.map((f,i)=>{const a=fs[i-1],b=fs[i+1];if(!a||!b||b.t-a.t>.6)return f;const g=k=>f[k].map((q,n)=>q.map((x,d)=>k==='p'&&d===2?x:m3(a[k][n][d],x,b[k][n][d])));return{...f,p:g('p'),w:g('w')}})}
+const yawOf=fs=>med(fs.map(f=>{const d=V(f.w[11],f.w[12]);return deg(Math.atan2(Math.abs(d[2]),Math.hypot(d[0],d[1])))}));
+const seen=(fs,ids)=>med(fs.map(f=>Math.min(...ids.map(i=>f.p[i][2]))));
+
+async function analyseClip(v,m,tick=async()=>{}){
+  const spec=SPEC[m];if(!spec)throw new Unread('We can’t measure this movement yet.',TIPS.move);
+  if(v.readyState<2)await once(v,'loadeddata',12000);
+  let dur=v.duration;if(!Number.isFinite(dur)){const s=once(v,'seeked',6000);v.currentTime=1e6;await s;dur=v.currentTime}
+  if(dur<.6)throw new Unread('That clip is too short to read.',TIPS.move);
+  const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),cv=document.createElement('canvas');cv.width=Math.round(v.videoWidth*k);cv.height=Math.round(v.videoHeight*k);
+  const fast=['swing','shot','start'].includes(spec.kind),len=Math.min(dur,fast?15:30),n=Math.round(Math.min(len*(fast?10:8),fast?120:150)),prev={};
+  let done=0,total=n+(fast?56:0);const step=f=>tick(++done/total,f,cv);
+  let fs=await readFrames(v,Array.from({length:n},(_,i)=>(i+.5)*len/n),/press|incline|pushup|plank|core|thrust|legcurl/.test(m)&&m!=='ohp',cv,prev,step);
+  if(fs.length<Math.max(6,n*.45))throw new Unread('We couldn’t see one person clearly through the clip.',TIPS.see);
+  const ps=parts(fs).filter(p=>p.length>4&&p.at(-1).t-p[0].t>.7).map(steady),lost=new Unread('We couldn’t follow one person from start to finish.','Use one unedited clip with only you in the frame.');
+  if(!ps.length)throw lost;
+  if(fast){
+    const best=ps.map(p=>({p,...peak(p,spec)})).sort((x,y)=>y.v-x.v)[0],a=best.p,e=best.t;
+    const lo=Math.max(a[0].t-.05,e-1.7,0),hi=Math.min(a.at(-1).t+.05,e+.75,dur-.02),c=56,near=a.reduce((x,y)=>Math.abs(y.t-lo)<Math.abs(x.t-lo)?y:x);
+    Object.assign(prev,{x:near.x,y:near.y,s:near.size});
+    const d=parts(await readFrames(v,Array.from({length:c},(_,i)=>lo+(hi-lo)*i/(c-1)),0,cv,prev,step)).sort((x,y)=>y.length-x.length)[0]||[];
+    if(d.length<c*.5)throw new Unread('We lost sight of you at the key moment.',TIPS.see);
+    fs=steady(d)
+  }else{fs=ps.sort((x,y)=>y.length-x.length)[0];if(fs.length<n*.3)throw lost}
+  return judge(spec,m,fs,{w:cv.width,h:cv.height})
+}
+// Unbroken stretches of the same person in the same shot.
+const parts=fs=>fs.reduce((a,f,i)=>{if(!i||f.cut)a.push([]);a.at(-1).push(f);return a},[]);
+// Slowest hand or foot speed (torso lengths per second) and shortest travel that still count as this movement.
+const MOVE={putt:[.4,.12],chip:[1.6,.35],volley:[2,.3],chestpass:[2.5,.35],kpass:[3,.5],throwin:[3,.5],golfswing:[5,.9],forehand:[5,1],backhand:[5,1],bat:[5,.9]};
+const T0=fs=>med(fs.map(f=>f.size))||1;
+// Points the tracker is unsure about jump around, which would look like speed, so they count as still.
+const speeds=(fs,i,two)=>fs.map((f,n)=>{const a=spot(fs[Math.max(0,n-1)],i,two),b=spot(fs[Math.min(fs.length-1,n+1)],i,two);return Math.min(a[2],b[2],spot(f,i,two)[2])<.35?0:Math.hypot(b[0]-a[0],b[1]-a[1])/((fs[Math.min(fs.length-1,n+1)].t-fs[Math.max(0,n-1)].t)||1)});
+const quick=(fs,a,b)=>{const x=pct(speeds(fs,a),.97),y=pct(speeds(fs,b),.97);return x>=y?'L':'R'};
+function peak(fs,spec){
+  const T=T0(fs);
+  if(spec.kind==='shot'){const s=quick2(fs),i=s==='R'?16:15,h=fs.map(f=>f.p[s==='R'?12:11][1]-f.p[i][1]);const v=Math.max(...h);return{t:fs[h.findIndex(x=>x>v-T*.12)].t,v:v/T}}
+  if(spec.kind==='start'){const x=fs.map(f=>Math.hypot(f.x-fs[0].x,f.y-fs[0].y)/T),i=x.findIndex(q=>q>.5);return{t:fs[i<0?fs.length>>1:i].t,v:Math.max(...x)}}
+  const p=spec.by==='ankle'?[27,28]:[15,16],i=p[quick(fs,...p)==='R'?1:0],sp=speeds(fs,i,spec.two);const v=Math.max(...sp);return{t:fs[sp.indexOf(v)].t,v:v/T}
+}
+// Shooting hand: the wrist that finishes highest.
+const quick2=fs=>{const h=i=>Math.min(...fs.map(f=>f.p[i][1]));return h(15)<=h(16)?'L':'R'};
+
+// One camera is only good to a few degrees, so a reading that close to the line isn't called a fault.
+const slack=k=>k.u===' s'||/shoulders/.test(k.u)?.1:4,grade=(k,v)=>k.lo!=null&&v<k.lo-slack(k)?-1:k.hi!=null&&v>k.hi+slack(k)?1:0;
+function judge(spec,m,fs,size){
+  if(T0(fs)<Math.max(size.w,size.h)*.045)throw new Unread('You’re too small in the frame.','Move the phone closer, so your body fills at least half the height of the picture.');
+  const yaw=yawOf(fs),view=yaw>=52?'side':yaw<=38?'front':'angle',flat=view==='side'||(spec.lie||/hpress|incline|pushup|thrust|core|plank/.test(m))&&yaw>40,T=T0(fs);
+  let side;
+  if(spec.kind==='shot')side=quick2(fs);else if(spec.kind==='swing')side=spec.by==='ankle'?quick(fs,27,28):quick(fs,15,16);
+  else{const vis=o=>med(fs.map(f=>f.p[11+o][2]+f.p[13+o][2]+f.p[23+o][2]+f.p[25+o][2]+f.p[27+o][2]));side=vis(1)>vis(0)?'R':'L'}
+  // For a lunge the front leg does the work: it is the one whose shin stays more vertical at the bottom.
+  if(m==='lunge'){const lo=o=>pct(fs.map(f=>between(V(f.w[27+o],f.w[25+o]),[0,-1,0])),.9);side=lo(0)<=lo(1)?'L':'R'}
+  const all=fs.map(f=>measure(f,side,flat,spec.two)),t=fs.map(f=>f.t),R0={m:all,t,T,all,view};
+  let reps=[];
+  if(spec.kind==='rep')reps=findReps(all.map(spec.drive),t,spec.min);
+  else if(spec.kind==='hold'){const n=fs.length;reps=[{a:Math.floor(n*.15),b:n>>1,c:Math.floor(n*.85),z:n-1}]}
+  else if(spec.kind==='start'){const mv=all.findIndex((x,i)=>Math.hypot(x.hx-all[0].hx,x.hy-all[0].hy)/T>.15),a=Math.max(0,mv<0?0:mv-1),z=Math.min(all.length-1,near(t,t[a]+1));reps=[{a,b:near(t,t[a]+.3),c:near(t,t[a]+.7),z}]}
+  else reps=[event(spec,fs,all,t,side,T)];
+  // Standing still, or doing something else, must not get a breakdown.
+  if(spec.kind==='swing'){
+    const e=reps[0],h=fs[spec.late?e.b:e.c],w=spot(h,(spec.by==='ankle'?27:15)+(side==='R'?1:0),spec.two),i=(spec.by==='ankle'?27:15)+(side==='R'?1:0),go=Math.max(...fs.slice(e.a,e.b+1).map(f=>(q=>q[2]<.35?0:Math.hypot(q[0]-w[0]-(f.x-h.x),q[1]-w[1]-(f.y-h.y)))(spot(f,i,spec.two))))/T,[sp,far]=MOVE[m]||[5,.7];
+    const apart=med([e.a,e.c].map(k=>Math.hypot(fs[k].p[15][0]-fs[k].p[16][0],fs[k].p[15][1]-fs[k].p[16][1])))/T;
+    if(w[2]<.35||spec.two&&apart>.55||pct(speeds(fs,i,spec.two),.97)/T<sp||go<far||spec.low>.5&&Math.hypot(all[e.c].hx-all[e.a].hx,all[e.c].hy-all[e.a].hy)/T>.8||m==='golfswing'&&all[e.b].wy>all[e.b].sy+T*.7)reps=[]}
+  if(spec.kind==='shot'){const e=reps[0],h=i=>all[i].shy-all[i].wy;if(m==='shot'&&Math.max(...all.slice(Math.max(0,e.c-4),e.c+8).map(x=>x.el))<115||all[e.c].el<95||h(e.c)/T<.35||(h(e.c)-Math.min(...all.slice(0,e.c+1).map((x,i)=>h(i))))/T<.7)reps=[]}
+  if(spec.kind==='start'&&Math.max(...all.map(x=>Math.hypot(x.hx-all[0].hx,x.hy-all[0].hy)))/T<.8)reps=[];
+  if(!reps.length)throw new Unread(`We couldn’t find a full ${M[m]?M[m].n.toLowerCase():'rep'} in this clip.`,TIPS.move);
+  // Lead arm is the one that isn't doing the fastest work; for a two-hand club that is the front arm.
+  const lead=fs.map(f=>{const g=o=>between(V(f.w[13+o],f.w[11+o]),V(f.w[13+o],f.w[15+o]));return[g(0),g(1)]});
+  const rs=reps.map(r=>({...R0,...r}));
+  for(const r of rs){r.go=Math.sign(all[r.z].wx-all[r.b].wx)||1;r.dir=spec.kind==='hold'?1:spec.kind==='swing'||spec.kind==='shot'?(view==='side'?all[r.a].face:r.go):all[r.a].face;
+    const front=fs[r.a].p[11][0]*r.go>fs[r.a].p[12][0]*r.go?0:1;all.forEach((x,i)=>x.lead=lead[i][front])}
+  const checks=[],skipped=[];
+  for(const ck of spec.ch){
+    if(ck.across&&rs.length<3)continue;
+    const o=side==='R'?1:0,ids=SEG[ck.need].map(i=>i+o);
+    const look=rs.flatMap(r=>[r.a,r.b,r.c].map(i=>fs[i]));
+    // In a close-up the tracker guesses legs it can't see and squashes them, so very short legs count as hidden.
+    const legs=ck.need==='leg'&&Math.max(...look.map(f=>Math.hypot(f.p[23+o][0]-f.p[25+o][0],f.p[23+o][1]-f.p[25+o][1])+Math.hypot(f.p[25+o][0]-f.p[27+o][0],f.p[25+o][1]-f.p[27+o][1])))<T*.9;
+    if(legs||seen(look,ids)<.45){skipped.push([ck.id,'hidden']);continue}
+    if(ck.view==='side'&&yaw<45||ck.view==='front'&&yaw>48){skipped.push([ck.id,'angle']);continue}
+    let v;if(ck.across){const a=rs.map(ck.across);v=pct(a,.9)-pct(a,.1)}else v=med(rs.map(ck.v));
+    if(!ck.across&&rs.every(r=>ck.v(r)===null))continue; // one arm at a time, so there is nothing to compare
+    if(!Number.isFinite(v)){skipped.push([ck.id,'hidden']);continue}
+    if(ck.zero)v=Math.max(0,v);
+    v=+v.toFixed(2);checks.push({id:ck.id,v,d:grade(ck,v)})
+  }
+  if(checks.length<2)throw new Unread(skipped.some(s=>s[1]==='angle')?'The camera angle hides what we need to measure.':'We couldn’t see enough of your body to measure this.',skipped.some(s=>s[1]==='angle')?TIPS.angle:TIPS.see);
+  // Show the most typical rep.
+  const mid=[...rs].sort((a,b)=>Math.abs(all[a.c].kn-med(rs.map(r=>all[r.c].kn)))-Math.abs(all[b.c].kn-med(rs.map(r=>all[r.c].kn))))[0]||rs[0];
+  const pack=f=>KP.map(i=>[Math.round(f.p[i][0]/size.w*1000),Math.round(f.p[i][1]/size.h*1000),Math.round(f.p[i][2]*100)]);
+  const keys=[mid.a,mid.b,mid.c];
+  return{result:{v:1,m,reps:spec.kind==='rep'?rs.length:0,view,side,ar:+(size.w/size.h).toFixed(4),checks,skipped,frames:keys.map(i=>pack(fs[i]))},
+    live:{keys:keys.map(i=>t[i]),track:fs.map(f=>({t:f.t,p:pack(f)}))}}
+}
+const near=(t,x)=>t.reduce((b,q,i)=>Math.abs(q-x)<Math.abs(t[b]-x)?i:b,0);
+// A rep is a trip from the easy end of the signal to the hard end and back, covering most of its range.
+function findReps(raw,t,min){
+  const s=raw.map((x,i)=>med(raw.slice(Math.max(0,i-1),i+2))),hi=pct(s,.95),lo=pct(s,.05);if(!(hi-lo>=min))return[];
+  const up=lo+(hi-lo)*.65,dn=lo+(hi-lo)*.35,out=[];let top=null,bot=null;
+  for(let i=0;i<s.length;i++){
+    if(s[i]>=up){
+      if(bot!==null&&top!==null){let z=i;while(z+1<s.length&&s[z+1]>s[z])z++;out.push({a:top,c:bot,z});bot=null;top=z}
+      if(top===null||s[i]>=s[top]-(hi-lo)*.06)top=i // the last moment near the top, so rests don't count as lowering
+    }else if(s[i]<=dn&&top!==null&&(bot===null||s[i]<s[bot]))bot=i
+  }
+  if(bot!==null&&top!==null)out.push({a:top,c:bot,z:s.length-1});
+  return out.map(r=>{const m=(s[r.a]+s[r.c])/2;let b=r.a;if(r.c-r.a>1){b=r.a+1;for(let i=b;i<r.c;i++)if(Math.abs(s[i]-m)<Math.abs(s[b]-m))b=i}return{...r,b}})
+}
+function event(spec,fs,all,t,side,T){
+  const n=all.length-1,arg=(lo,hi,f)=>{let b=Math.max(0,lo);for(let i=b;i<=Math.min(n,hi);i++)if(f(all[i],i)>f(all[b],b)||Number.isNaN(f(all[b],b)))b=i;return b};
+  if(spec.kind==='shot'){
+    const k=arg(0,n,x=>x.shy-x.wy+(x.el>150?T*.1:0)),c=spec.late?all.findIndex(x=>x.shy-x.wy>all[k].shy-all[k].wy-T*.12):k,a=arg(near(t,t[c]-1.2),c,x=>-x.kn);let b=a;
+    for(let i=a;i<=c;i++)if(Math.abs(all[i].up-(all[a].up+all[c].up)/2)<Math.abs(all[b].up-(all[a].up+all[c].up)/2))b=i;
+    return{a,b,c,z:near(t,t[c]+.5)}}
+  const i=(spec.by==='ankle'?27:15)+(side==='R'?1:0),sp=speeds(fs,i,spec.two),hit=arg(2,n-2,(x,k)=>spec.low&&x.wy<x.sy+T*spec.low?-1:sp[k]);
+  if(spec.pre==='load'){const a=arg(near(t,t[hit]-.9),hit,x=>x.up-Math.abs(x.el-90)*.4),k=arg(near(t,t[hit]-1.2),hit,x=>-x.kn);return{a,b:hit,c:near(t,t[hit]+.35),z:near(t,t[hit]+.5),k}}
+  if(spec.pre==='back'){const a=arg(near(t,t[hit]-.6),hit,x=>-x.kn);return{a,b:hit,c:near(t,t[hit]+.25),z:near(t,t[hit]+.4)}}
+  // Two-way swings: the load is where the hand is furthest from where it hits, measured from the body so running doesn't count.
+  const b=arg(near(t,t[hit]-1.1),hit,(x,k)=>spot(fs[k],i,spec.two)[2]<.35?0:Math.hypot(x.wx-x.hx-all[hit].wx+all[hit].hx,x.wy-x.hy-all[hit].wy+all[hit].hy)),a=arg(near(t,t[b]-1),b,(x,k)=>-sp[k]*1-Math.abs(k-near(t,t[b]-.8))*T*.02);
+  return{a,b,c:hit,z:near(t,t[hit]+.4)}
+}
+/*END*/
 /* ---------------------------------------------------------------- upload */
 // A clip is required. Only the app's owner (and the private preview copy) can skip it with the sample.
 const PRIVATE=!!window.claude||location.protocol==='file:';
 const canSample=()=>PRIVATE||me?.role==='admin';
-function uploader(err){
+function uploader(err,tip){
   const u=$('#up');if(!u)return;
-  u.innerHTML=clip?`<h2 style="margin-bottom:12px">Your clip</h2><video controls muted playsinline></video><p class="note" style="margin:10px 0 14px"></p><button class="btn full" id="demo">See my breakdown</button><button class="link" id="rm" style="margin-top:4px">Choose a different clip</button>`
+  const bad=tip?`<div class="unread" role="alert" tabindex="-1"><b>${err}</b><p>${tip}</p></div>`:'';if(tip)err='';
+  u.innerHTML=clip?`<h2 style="margin-bottom:12px">Your clip</h2>${bad}<video controls muted playsinline></video><p class="note" style="margin:10px 0 14px"></p><button class="btn full" id="demo">${tip?'Try this clip again':'Analyze my clip'}</button><button class="link" id="rm" style="margin-top:4px">Choose a different clip</button>`
    :`<h2 style="margin-bottom:12px">Upload your clip</h2><label class="drop" id="drop"><input type="file" id="file" accept="video/*">${ICON.up}<b>Upload clip</b><span class="mute small" ${err?'role="alert" style="color:#FFD591"':''}>${err||'Drop a video here or tap to choose one'}</span></label>`
     +(canSample()?`<p class="or">or</p><button class="btn full" id="demo">${ICON.play.replace('<svg','<svg style="width:16px"')} Run sample demo clip</button><p class="note" style="margin-top:10px">Only you can see this button. Everyone else has to upload a clip.</p>`
      :`<button class="btn full" disabled style="margin-top:14px">See my breakdown</button><p class="note" style="margin-top:10px">Add a clip to get your breakdown.</p>`);
-  if(clip){const v=$('video',u),n=$('.note',u),t=' stays on this device. This prototype doesn’t analyze it yet, so your breakdown is a sample.';
+  if(clip){const v=$('video',u),n=$('.note',u),t=` stays on this device. We read the first ${FAST.includes(SPEC[motion()].kind)?15:30} seconds.`;
     n.textContent=clip.name+t;v.onerror=()=>{v.hidden=true;n.textContent=clip?.name+' is ready, but this browser can’t preview it. It'+t};v.src=clip.url}
 }
 // Some systems report no type for phone videos, so fall back to the file name.
 function take(f){if(!f)return;if(!(f.type?f.type.startsWith('video/'):/\.(mp4|mov|m4v|webm|mkv|avi|3gp|hevc)$/i.test(f.name)))return uploader('That isn’t a video. Try an MP4 or MOV file.');if(!f.size)return uploader('That file is empty. Try another clip.');clip={name:f.name,url:URL.createObjectURL(f)};uploader()}
 function dropClip(){if(clip)URL.revokeObjectURL(clip.url);clip=null}
+let live=null;
+const FAST=['swing','shot','start'];
 function analyse(){
   if(!clip&&!canSample())return uploader('Add a clip first');
-  fresh();const c=sel(),my=++run,t0=performance.now(),T=calm?600:2600;
-  $('.enter',view).innerHTML=`<div class="scan" role="status"><svg viewBox="-20 -24 400 424" aria-hidden="true"></svg><h1 style="font-size:32px" tabindex="-1">Reading your movement</h1><ul>${['Tracking joints on this device','Measuring angles at key frames','Matching drills to your problem'].map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
-  scrollTo(0,0);const svg=$('.scan svg'),li=$$('.scan li');
+  fresh();clip?readClip():sampleScan()
+}
+const scanView=(art,h,l)=>{$('.enter',view).innerHTML=`<div class="scan">${art}<h1 style="font-size:32px" tabindex="-1">${h}</h1><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;scrollTo(0,0);$('.scan h1').focus({preventScroll:true})};
+async function readClip(){
+  const my=++run,m=motion(),src=clip,v=document.createElement('video');live=null;
+  scanView('<canvas width="640" height="360"></canvas><div class="meter" role="progressbar" aria-label="Analysis" aria-valuemin="0" aria-valuemax="100"><i></i></div>','Reading your movement',['Getting the tracker ready','Tracking your joints','Measuring your angles']);
+  $('.scan').insertAdjacentHTML('beforeend','<p class="note">The first time takes longer, because your browser downloads the tracker (about 19 MB). Keep this page open.</p><button class="link" id="stop">Cancel</button>');
+  const li=$$('.scan li'),bar=$('.meter i'),out=$('.scan canvas'),g=out.getContext('2d');li[0].classList.add('on');
+  Object.assign(v,{muted:true,playsInline:true,preload:'auto',src:src.url});
+  // Phones only decode frames after playback has started from a tap.
+  v.play().then(()=>v.pause()).catch(()=>{});
+  const gone=()=>my!==run||clip!==src;
+  try{
+    try{await(v.readyState>1?0:once(v,'loadeddata',15000))}catch{throw new Unread('This browser can’t open that video.','Try an MP4, or open this page in Safari. On iPhone, Settings › Camera › Formats › Most Compatible records videos that work everywhere.')}
+    v.pause();
+    try{await loadModel()}catch{throw new Unread(PRIVATE?'Video analysis runs in the published app.':'The tracker didn’t load.',PRIVATE?'Open the live app to analyze this clip. This private preview can’t load the tracker.':'Check your connection, then try again.')}
+    if(gone())return;
+    const{result,live:l}=await analyseClip(v,m,async(k,f,cv)=>{
+      if(gone())throw new Unread('stopped','');
+      li[1].classList.add('on');if(k>.97)li[2].classList.add('on');bar.style.width=k*100+'%';bar.parentNode.setAttribute('aria-valuenow',Math.round(k*100));
+      if(out.width!==cv.width||out.height!==cv.height){out.width=cv.width;out.height=cv.height}
+      g.drawImage(cv,0,0);if(f){g.strokeStyle=LIME;g.lineWidth=Math.max(2,cv.height/110);g.lineCap='round';for(const[a,b]of BONES)if(Math.min(f.p[a][2],f.p[b][2])>.3){g.beginPath();g.moveTo(...f.p[a].slice(0,2));g.lineTo(...f.p[b].slice(0,2));g.stroke()}}
+      await new Promise(q=>setTimeout(q))
+    });
+    if(gone())return;
+    record(result);live={...l,key:S.rec,url:src.url};go(4)
+  }catch(e){
+    if(gone())return;
+    if(!(e instanceof Unread))console.error(e);
+    const[t,tip]=e instanceof Unread?[e.message,e.tip]:['Something went wrong while reading this clip.','Try again, or try a shorter clip.'];
+    S.step=3;render(0,false);uploader(t,tip);const a=$('.unread');a?.scrollIntoView({block:'center'});a?.focus({preventScroll:true})
+  }finally{v.removeAttribute('src');v.load()}
+}
+function sampleScan(){
+  const c=sel(),my=++run,t0=performance.now(),T=calm?600:2600;
+  scanView('<svg viewBox="-20 -24 400 424" aria-hidden="true"></svg>','Building a sample',['Loading sample movement','Choosing key frames','Matching drills to your problem']);
+  const svg=$('.scan svg'),li=$$('.scan li');
   const tick=n=>{if(my!==run)return;const k=(n-t0)/T;if(k>=1){record();return go(4)}li.forEach((e,i)=>e.classList.toggle('on',k>i*.3));
     svg.innerHTML=figure(c.rig,calm?1:Math.min(2,Math.max(0,1-Math.cos(k*Math.PI*2))),c).o.replace(/<g opacity=[\s\S]*$/,'')+(calm?'':`<path d="M-20 ${360*Math.abs(1-(k*3)%2)}H400" stroke="${LIME}" stroke-width="2" opacity=".7"/>`);raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick)
 }
 
+/* -------------------------------------------------- measurements to advice */
+const num=(v,u)=>/s$|shoulders/.test(u)&&u.length<4||/shoulders/.test(u)?v.toFixed(1):String(Math.round(v)),unit=u=>u.startsWith('%')?u.replace('torso','torso length'):u;
+const amount=(k,v)=>`${num(k.pn?Math.abs(v):v,k.u)}${unit(k.u)}${k.pn&&Math.round(v)?' '+k.pn[v<0?0:1]:''}`;
+const target=k=>k.pn?(k.lo!=null&&k.hi!=null?`between ${amount(k,k.lo)} and ${amount(k,k.hi)}`:k.lo<0?`no more than ${amount(k,k.lo)}`:`${amount(k,k.lo)}, or more`)
+  :k.lo!=null&&k.hi!=null?`${num(k.lo,k.u)} to ${amount(k,k.hi)}`:k.lo!=null?`${amount(k,k.lo)} or more`:`${amount(k,k.hi)} or less`;
+// How far past the target, as a share of the target, so different units can be ranked.
+const miss=(k,x)=>x.d?Math.abs(x.v-(x.d<0?k.lo:k.hi))/Math.max(8*(k.u===' s'||/shoulders/.test(k.u)?.1:1),Math.abs(x.d<0?k.lo:k.hi)):0;
+function fromClip(c,a){
+  const sp=SPEC[a.m],p=probKey(),was=before();
+  const l=a.checks.map(x=>{const k=sp.ch.find(q=>q.id===x.id),bad=x.d<0?k.lo_:x.d>0?k.hi_:null,old=was?.checks.find(q=>q.id===x.id);
+    return{n:sp.names[k.k],k:k.k,id:k.id,need:k.need,ok:x.d?0:1,t:bad?bad[0]:k.t,say:amount(k,x.v),bad,rank:x.d?miss(k,x)+(k.for?.split(' ').includes(p)?.5:0):-1,
+      o:`${bad?bad[1]:k.ok} <span class="num">${k.rough?'Rough estimate':'Measured'}: <b>${amount(k,x.v)}</b>. Target: ${target(k)}.${!bad&&(k.lo!=null&&x.v<k.lo||k.hi!=null&&x.v>k.hi)?' Close enough to call it good.':''}${old?` Last time: ${amount(k,old.v)}.`:''}</span>`}}).sort((x,y)=>x.k-y.k);
+  const off=l.filter(x=>x.bad).sort((x,y)=>y.rank-x.rank),d=[...off.slice(0,2).map(x=>x.bad[3]),...c.drills].filter((x,i,z)=>z.findIndex(y=>same(y.n,x.n))===i).slice(0,3);
+  return{...c,a,f:l,names:sp.names,off,cue:off[0]?off[0].bad[2]:'Everything we measured was in range. Keep this form and build up slowly.',drills:d}
+}
+// The last measured breakdown of the same movement before this one.
+const before=()=>{const r=cur();return r&&recs.find(x=>x!==r&&x.analysis&&x.at<r.at&&x.skill===r.skill&&x.analysis.m===r.analysis?.m)?.analysis};
+const inRange=a=>`${a.checks.filter(x=>!x.d).length} of ${a.checks.length} checks in range`;
+function howRead(c){const a=c.a,sp=SPEC[a.m],nm=a.m==='shot'?'jump shot':M[a.m].n.toLowerCase(),sk=a.skipped.map(([i,w])=>[sp.ch.find(q=>q.id===i)?.t,w,sp.ch.find(q=>q.id===i)?.view]).filter(x=>x[0]);
+  return`<p class="note">Measured from your clip${a.reps?`, ${count(a.reps,'rep')}`:''}, as a ${esc(nm)}. ${sp.kind==='swing'||sp.kind==='shot'?'We read your clearest single attempt. ':''}Your clip stayed on this device. We track your body, not the ball or equipment, and one camera gives estimates.</p>`
+   +(sk.length?`<p class="note">Not checked: ${sk.map(([t,w,v])=>`${t.toLowerCase()} (${w==='angle'&&v?`film from the ${v}`:'body part hidden'})`).join(', ')}.</p>`:'')+'<p class="note">General training feedback, not medical advice.</p>'}
+
 /* ------------------------------------------------------------- breakdown */
 let playing=false,T=0;
-function show(t){T=t;const on=Math.round(t);$('#stage').innerHTML=stage(t,on);$('#scrub').value=t;$$('.ticks span').forEach((e,i)=>e.classList.toggle('on',i===on));$$('.saw button').forEach((e,i)=>e.classList.toggle('on',i===on))}
+// With a clip we show the person's own video and the points we found in it; a reopened session has only the three saved poses.
+let pick=0;
+const mine=()=>$('#mine');
+function frameBox(a){
+  const W=a.ar*1000;if(live?.key===S.rec)return`0 0 ${W} 1000`;
+  const x=a.frames.flat().map(p=>p[0]*a.ar),y=a.frames.flat().map(p=>p[1]),x0=Math.min(...x),x1=Math.max(...x),y0=Math.min(...y),y1=Math.max(...y),m=Math.max(x1-x0,y1-y0)*.14;
+  return[x0-m,y0-m*1.4,x1-x0+2*m,y1-y0+2.4*m].map(Math.round).join(' ')}
+const timeAt=t=>{const k=live.keys,i=Math.min(1,Math.floor(t));return mix(k[i],k[i+1],t-i)},phaseAt=x=>{const k=live.keys,i=x>=k[1]?1:0;return Math.max(0,Math.min(2,i+(x-k[i])/((k[i+1]-k[i])||1)))};
+const blend=(a,b,q)=>a.map((p,i)=>p.map((v,d)=>mix(v,b[i][d],q)));
+function points(a,t,x){
+  if(live?.key!==S.rec){const i=Math.min(1,Math.floor(t));return blend(a.frames[i],a.frames[i+1],t-i)}
+  const l=live.track;let i=l.findIndex(f=>f.t>=x);if(i<0)i=l.length-1;if(!i)return l[0].p;const p=l[i-1],n=l[i];return n.t-p.t>.5?(x-p.t<n.t-x?p.p:n.p):blend(p.p,n.p,(x-p.t)/((n.t-p.t)||1))}
+function realStage(c,t,on,x){
+  const a=c.a,P={},s=$('#stage').viewBox.baseVal,u=s.height/420;points(a,t,x).forEach((p,i)=>P[KP[i]]=[p[0]*a.ar,p[1],p[2]]);
+  const f=c.f[pick]?.k===on?c.f[pick]:null,o=a.side==='R'?1:0,hot=f?SEG[f.need].map(i=>i+o):[],col=f?.ok?LIME:'#F59E0B',L=(p,w,k,op=1)=>limb(`M${P[p[0]][0]} ${P[p[0]][1]}L${P[p[1]][0]} ${P[p[1]][1]}`,w*u,k).replace('<path','<path opacity="'+op+'"');
+  let h=BONES.filter(b=>Math.min(P[b[0]][2],P[b[1]][2])>25).map(b=>L(b,9,'#0D0F14',.55)+L(b,4.5,'#fff')).join('');
+  for(let i=1;i<hot.length;i++)h+=L([hot[i-1],hot[i]],7,col);
+  h+=KP.filter(i=>i&&i<29&&P[i][2]>25).map(i=>`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="${(hot.includes(i)?7:4.5)*u}" fill="${hot.includes(i)?col:'#fff'}" stroke="#0D0F14" stroke-width="${1.5*u}"/>`).join('');
+  if(f){const j=P[hot[hot.length>1?1:0]],w=(f.say.length*8.6+22)*u,bx=Math.max(s.x+6*u,Math.min(s.x+s.width-w-6*u,j[0]+16*u)),by=Math.max(s.y+6*u,Math.min(s.y+s.height-36*u,j[1]-15*u));
+    h+=`<rect x="${bx}" y="${by}" width="${w}" height="${30*u}" rx="${15*u}" fill="${col}"/><text x="${bx+w/2}" y="${by+20.5*u}" text-anchor="middle" font-size="${15.5*u}" style="fill:#0D0F14;font-weight:700">${f.say}</text>`}
+  return h
+}
+function show(t,x){T=t;const on=Math.round(t),c=sel();
+  if(c.a){
+    if(c.f[pick]?.k!==on)pick=c.f.findIndex(f=>f.k===on&&!f.ok),pick<0&&(pick=c.f.findIndex(f=>f.k===on));
+    const v=mine();if(v&&x==null){x=timeAt(t);v.want=x;if(v.readyState&&!v.seeking&&Math.abs(v.currentTime-x)>.004)v.currentTime=x;
+      // Draw the points for the frame that is on screen, not the one still loading.
+      if(v.readyState>1)x=v.seeking?v.at??x:x}
+    $('#stage').innerHTML=realStage(c,t,on,x)
+  }else $('#stage').innerHTML=stage(t,on);
+  $('#scrub').value=t;$$('.ticks span').forEach((e,i)=>e.classList.toggle('on',i===on));$$('.saw button').forEach((e,i)=>e.classList.toggle('on',c.a?i===pick:i===on))}
+function openMine(){
+  const v=mine();if(!v)return;v.muted=true;
+  v.addEventListener('loadeddata',()=>{v.play().then(()=>v.pause()).catch(()=>{}).finally(()=>show(T))},{once:true});
+  v.addEventListener('seeked',()=>{if(playing||v!==mine())return;v.at=v.currentTime;if(Math.abs(v.want-v.currentTime)>.02&&!v.again){v.again=1;v.currentTime=v.want;return}v.again=0;$('#stage').innerHTML=realStage(sel(),T,Math.round(T),v.currentTime)});
+  v.src=live.url
+}
+// Slow motion through the rep on the person's own video.
+function playMine(v){
+  if(T>1.98)v.currentTime=live.keys[0];setPlay(true);const me=run;v.playbackRate=live.keys[2]-live.keys[0]>4?1:.4;
+  const f=()=>{if(me!==run||v!==mine())return;if(!playing)return v.pause();
+    if(!v.seeking){show(phaseAt(v.currentTime),v.currentTime);if(v.currentTime>=live.keys[2]-.01||v.ended){v.pause();setPlay(false);return show(2)}}
+    raf=requestAnimationFrame(f)};
+  v.play().then(()=>raf=requestAnimationFrame(f)).catch(()=>setPlay(false))
+}
 function setPlay(p){playing=p;const b=$('#play');if(b){b.innerHTML=p?ICON.pause:ICON.play;b.setAttribute('aria-label',p?'Pause movement':'Play movement')}}
 function glide(to,ms,then){cancelAnimationFrame(raf);const a=T,t0=performance.now();if(calm){show(to);return then?.()}
   const f=n=>{const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-((2-2*k)**2)/2;show(mix(a,to,e));k<1?raf=requestAnimationFrame(f):then?.()};raf=requestAnimationFrame(f)}
-function playAll(){if(T>1.98)show(0);setPlay(true);const me=run,next=()=>{if(!playing||me!==run)return;const to=Math.floor(T+.01)+1;if(to>2)return setPlay(false);glide(to,900,()=>{const c=run;setTimeout(()=>c===run&&playing&&next(),500)})};next()}
+function playAll(){const mv=mine();if(mv)return playMine(mv);if(T>1.98)show(0);setPlay(true);const me=run,next=()=>{if(!playing||me!==run)return;const to=Math.floor(T+.01)+1;if(to>2)return setPlay(false);glide(to,900,()=>{const c=run;setTimeout(()=>c===run&&playing&&next(),500)})};next()}
 function startBreakdown(){
-  T=0;setPlay(false);show(Math.max(0,sel().f.findIndex(f=>!f.ok)));drawPlan();chips();drawSave();
+  T=0;setPlay(false);openMine();const c=sel();pick=c.a?Math.max(0,c.f.indexOf(c.off[0])):0;show(c.a?c.f[pick].k:Math.max(0,c.f.findIndex(f=>!f.ok)));drawPlan();chips();drawSave();
   if(!S.log.length)S.log.push({k:'bot',t:['This plan is a starting point. If a cue doesn’t suit your body, tell me and I’ll change it.']});
   S.log.forEach(addMsg)
 }
@@ -1120,21 +1494,28 @@ async function call(path,method='GET',body){
   if(!r.ok)throw Object.assign(new Error('Request failed'),{status:r.status});
   return r.status===204?null:r.json()
 }
-const FIELDS=['key','at','sport','skill','custom','motion','prob','other','adapt','paused','title','focus','source','done'];
+const FIELDS=['key','at','sport','skill','custom','motion','prob','other','adapt','paused','title','focus','source','done','analysis'];
 const slim=r=>Object.fromEntries(FIELDS.map(k=>[k,r[k]]));
+// Rebuild a saved analysis from checked parts only.
+function cleanA(a){
+  const sp=a&&a.v===1&&Object.hasOwn(SPEC,a.m)&&SPEC[a.m],n=Number.isFinite;if(!sp||!n(a.ar)||a.ar<.2||a.ar>5)return null;
+  const fr=a.frames,ck=(Array.isArray(a.checks)?a.checks:[]).filter(x=>x&&sp.ch.some(q=>q.id===x.id)&&n(x.v)).map(x=>{const k=sp.ch.find(q=>q.id===x.id);return{id:x.id,v:x.v,d:grade(k,x.v)}});
+  if(!ck.length||!Array.isArray(fr)||fr.length!==3||!fr.every(f=>Array.isArray(f)&&f.length===KP.length&&f.every(p=>Array.isArray(p)&&p.length===3&&p.every(n))))return null;
+  return{v:1,m:a.m,reps:n(a.reps)?Math.max(0,Math.round(a.reps)):0,view:['side','front','angle'].includes(a.view)?a.view:'angle',side:a.side==='R'?'R':'L',ar:a.ar,checks:ck,skipped:(Array.isArray(a.skipped)?a.skipped:[]).filter(x=>Array.isArray(x)&&sp.ch.some(q=>q.id===x[0])).map(x=>[x[0],x[1]==='angle'?'angle':'hidden']),frames:fr}
+}
 // Saved data is checked before use, so an odd record can't break the page.
 function clean(r){
   if(!r||typeof r.key!=='string'||!SPORTS[r.sport]||isNaN(Date.parse(r.at)))return null;
   const t=(k,n=140)=>typeof r[k]==='string'?r[k].slice(0,n):'';
-  return{id:r.id,key:r.key,at:r.at,sport:r.sport,skill:t('skill'),custom:!!r.custom,motion:t('motion'),prob:t('prob'),other:t('other'),adapt:(Array.isArray(r.adapt)?r.adapt:[]).filter(k=>['shoulder','small','lower','long','equip','time','easy'].includes(k)),paused:!!r.paused,title:t('title',200),focus:t('focus'),source:r.source==='clip'?'clip':'sample',done:(Array.isArray(r.done)?r.done:[]).filter(d=>d&&typeof d.n==='string'&&!isNaN(Date.parse(d.at))),dirty:!!r.dirty,owner:t('owner')}
+  return{id:r.id,key:r.key,at:r.at,sport:r.sport,skill:t('skill'),custom:!!r.custom,motion:t('motion'),prob:t('prob'),other:t('other'),adapt:(Array.isArray(r.adapt)?r.adapt:[]).filter(k=>['shoulder','small','lower','long','equip','time','easy'].includes(k)),paused:!!r.paused,title:t('title',200),focus:t('focus'),source:r.source==='clip'?'clip':'sample',done:(Array.isArray(r.done)?r.done:[]).filter(d=>d&&typeof d.n==='string'&&!isNaN(Date.parse(d.at))),analysis:cleanA(r.analysis),dirty:!!r.dirty,owner:t('owner')}
 }
 const localAll=()=>(store.get(KEY)||[]).map(clean).filter(Boolean);
 // The device copy holds guest history plus anything an account hasn't confirmed yet.
 function keep(){const who=me?.id||'',rest=localAll().filter(r=>r.owner!==who);store.set(KEY,rest.concat(recs.filter(r=>!me||r.dirty).map(r=>({...slim(r),id:r.id,dirty:r.dirty,owner:who}))))}
 const cur=()=>S.rec?recs.find(r=>r.key===S.rec):null;
 const plain=h=>{const t=document.createElement('textarea');t.innerHTML=h;return t.value};
-function record(){
-  const c=sel(),r={key:crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),at:new Date().toISOString(),sport:S.sport,skill:S.custom||LIB[S.sport][S.skill][0],custom:!!S.custom,motion:S.motion,prob:S.prob,other:S.prob==='other'?S.other:'',adapt:[],paused:false,title:plain(c.title),focus:plain((c.f.find(f=>!f.ok)||c.f[0]).t),source:clip?'clip':'sample',done:[]};
+function record(a=null){
+  S.rec='';let c=sel();if(a)c=fromClip(c,a);const r={key:crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),at:new Date().toISOString(),sport:S.sport,skill:S.custom||LIB[S.sport][S.skill][0],custom:!!S.custom,motion:S.motion,prob:S.prob,other:S.prob==='other'?S.other:'',adapt:[],paused:false,title:plain(c.title),focus:plain(a?c.off[0]?.t||'':(c.f.find(f=>!f.ok)||c.f[0]).t),source:a?'clip':'sample',done:[],analysis:a};
   recs.unshift(r);S.rec=r.key;S.filter='all';save(r)
 }
 function track(){const r=cur();if(!r||r.paused===S.paused&&r.adapt.join()===S.adapt.join())return;r.adapt=[...S.adapt];r.paused=S.paused;save(r)}
@@ -1248,7 +1629,7 @@ function progress(){
   <h2 style="font-size:17px">Breakdowns and drills each week</h2>
   <div class="plot" id="plot"><svg id="chart" tabindex="0" role="img" aria-label="Bar chart of breakdowns and drills done in each of the last ${WEEKS} weeks. Use arrow keys to read each week."></svg><div class="tip" hidden></div></div>
   <details><summary>Show as table</summary><table><thead><tr><th>Week of</th><th>Breakdowns</th><th>Drills</th></tr></thead><tbody>${w.map(x=>`<tr><td>${day(x.d)}</td><td>${x.b}</td><td>${x.n}</td></tr>`).join('')}</tbody></table></details></section>
-  <section class="card" style="margin-top:18px"><h2>Your breakdowns</h2><p class="note" id="logmsg" role="status" tabindex="-1"></p><ul class="log3">${l.map(r=>`<li><span><b>${esc(r.title)}</b><br><span class="mute small">${day(r.at,{weekday:'short',month:'short',day:'numeric'})} · Work on: ${esc(r.focus)} · ${r.paused?'Paused for pain':count(r.done.length,'drill')+' done'}${r.source==='sample'?' · Sample clip':''}</span></span><div><button class="link" data-open="${esc(r.key)}" aria-label="Open ${esc(r.title)}">Open</button><button class="link" style="color:var(--mute)" data-del="${esc(r.key)}" aria-label="Delete ${esc(r.title)}">Delete</button></div></li>`).join('')}</ul></section>
+  <section class="card" style="margin-top:18px"><h2>Your breakdowns</h2><p class="note" id="logmsg" role="status" tabindex="-1"></p><ul class="log3">${l.map(r=>`<li><span><b>${esc(r.title)}</b><br><span class="mute small">${day(r.at,{weekday:'short',month:'short',day:'numeric'})} · ${r.focus?`Work on: ${esc(r.focus)}`:'All in range'}${r.analysis?` · ${inRange(r.analysis)}`:''} · ${r.paused?'Paused for pain':count(r.done.length,'drill')+' done'}${r.source==='sample'?' · Sample clip':''}</span></span><div><button class="link" data-open="${esc(r.key)}" aria-label="Open ${esc(r.title)}">Open</button><button class="link" style="color:var(--mute)" data-del="${esc(r.key)}" aria-label="Delete ${esc(r.title)}">Delete</button></div></li>`).join('')}</ul></section>
   <button class="link" style="margin-top:12px" data-example="1">See an example month</button>`
 }
 const barX=(w,i)=>{const l=26,s=(w-l)/WEEKS;return[l+s*i,s]};
@@ -1284,9 +1665,10 @@ document.addEventListener('click',e=>{
   else if(d.sport){if(d.sport!==S.sport||S.max===1){Object.assign(S,{sport:d.sport,skill:0,q:'',custom:'',motion:'',other:'',max:1});S.prob=problems()[0][0];fresh();dropClip()}go(2)}
   else if(d.go){if(+d.go>2&&S.step===2&&!ready())return;go(+d.go)}
   else if(b.id==='demo')analyse();
+  else if(b.id==='stop'){run++;S.step=3;render(0,false);$('#demo')?.focus()}
   else if(b.id==='rm'){dropClip();uploader()}
-  else if(b.id==='play'){if(playing){setPlay(false);cancelAnimationFrame(raf)}else playAll()}
-  else if(d.f){setPlay(false);glide(+d.f,450)}
+  else if(b.id==='play'){if(playing){setPlay(false);cancelAnimationFrame(raf);mine()?.pause()}else playAll()}
+  else if(d.f){setPlay(false);mine()?.pause();const c=sel();if(c.a){pick=+d.f;const k=c.f[pick].k;mine()?(cancelAnimationFrame(raf),show(k)):glide(k,450)}else glide(+d.f,450)}
   else if('say'in d)send(b.textContent);
   else if('see'in d)$('#plan').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
   else if(b.id==='reset'){S.adapt=[];drawPlan([-1]);const m={k:'bot',t:['Your plan is back to the original.']};S.log.push(m);addMsg(m)}
@@ -1314,7 +1696,7 @@ view.addEventListener('input',e=>{
     if(ex){S.skill=ex[0];S.custom=''}else if(q&&(!hit.length||S.custom)){S.custom=q;S.motion=''}else if(!q)S.custom='';
     changed('typed')}
   if(e.target.id==='other'){S.other=e.target.value;fresh();S.max=2;$('#near').textContent=hurt(S.other)?'':nearText(S.other&&closest(S.other));$('#brief').innerHTML=brief();$$('.steps button').forEach((b,i)=>b.disabled=i>1)}
-if(e.target.id==='scrub'){setPlay(false);cancelAnimationFrame(raf);show(+e.target.value)}});
+if(e.target.id==='scrub'){setPlay(false);mine()?.pause();cancelAnimationFrame(raf);show(+e.target.value)}});
 view.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.preventDefault();$('#skills input')?.click()}});
 view.addEventListener('submit',e=>{e.preventDefault();const i=$('#say');if(busy)return;send(i.value);i.value=''});
 for(const n of['dragover','dragleave','drop'])document.addEventListener(n,e=>{e.preventDefault();const z=$('#drop');if(!z)return;const inside=z.contains(e.target);z.classList.toggle('over',n==='dragover'&&inside);if(n==='drop'&&inside)take(e.dataTransfer.files[0])});
