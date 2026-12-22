@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DialedForm coaching prototype</title>
+<meta name="claude:search" content="Interactive prototype of DialedForm, a sports and gym form coaching app. Pick basketball shooting or gym lifting, describe the problem, get a phone placement diagram, then see a simulated form breakdown with drills and a chat that adapts them to your body. Dark charcoal interface with a lime accent. A pitch demo and app mock-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0D0F14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0D0F14;--card:#161A22;--up:#1F2530;--line:#2B3240;--ink:#fff;--mute:#A6AFBF;--lime:#B7F34D;--amber:#F59E0B;--red:#EF4444;--r:20px}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+html{scroll-padding-top:84px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100vh}
+h1,h2,h3,p,ul,ol,dl,dd,fieldset{margin:0;padding:0;border:0}
+ul,ol{list-style:none}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:750;font-stretch:112%;letter-spacing:-.02em;text-wrap:balance}
+h1:focus{outline:0}
+h2{font-size:21px;line-height:1.2;font-weight:700;font-stretch:108%;letter-spacing:-.01em}
+h3{font-size:17px;line-height:1.3;font-weight:650}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:inherit;font-weight:600;fill:var(--ink)}
+.halo{paint-order:stroke;stroke:var(--card);stroke-width:6px;stroke-linejoin:round}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.mute{color:var(--mute)}.small{font-size:14px;line-height:1.45}
+.wrap{width:100%;max-width:1160px;margin-inline:auto;padding-inline:16px}
+
+/* shell */
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:750;font-stretch:112%;font-size:19px;letter-spacing:-.02em;padding:8px 0;margin-right:auto}
+.logo svg{width:28px}
+nav{display:flex;gap:4px}
+nav button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;color:var(--mute);font-weight:600}
+nav svg{width:20px}
+nav button[aria-current=page]{color:var(--ink);background:var(--card)}
+nav button[aria-current=page] svg{color:var(--lime)}
+.pro{min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--lime);font-weight:650;white-space:nowrap}
+.pro:hover{background:var(--lime);color:var(--bg)}
+main{flex:1;padding-block:clamp(20px,3.5vw,40px) 48px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.5}
+footer .wrap{padding-block:18px}
+@media(max-width:700px){
+ nav{position:fixed;inset:auto 0 0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding:6px 16px}
+ nav button{flex:1;justify-content:center}
+ nav button[aria-current=page]{background:var(--up)}
+ footer{padding-bottom:58px}
+}
+
+/* wizard */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:clamp(20px,3vw,34px)}
+.steps button{width:100%;text-align:left;padding:10px 0 6px;min-height:44px;font-size:14px;font-weight:600;color:var(--mute);border-top:4px solid var(--line);border-radius:2px;transition:border-color .35s,color .35s}
+.steps button.done{border-color:var(--lime)}
+.steps button[aria-current=step]{border-color:var(--lime);color:var(--ink)}
+.steps button:disabled{cursor:default}
+.enter{animation:in .38s cubic-bezier(.2,.8,.3,1)}
+@keyframes in{from{opacity:0;transform:translateX(var(--dx,24px))}}
+.lead{color:var(--mute);margin-top:10px;max-width:60ch}
+.badge{display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:550;line-height:1.3}
+.badge svg{width:18px;flex:none;color:var(--lime)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:14px;background:var(--lime);color:#12160A;font-weight:700;transition:transform .15s,background .15s}
+.btn:hover{background:#C8FA6C}.btn:active{transform:scale(.98)}
+.btn.alt{background:var(--up);color:var(--ink)}.btn.alt:hover{background:var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.card{background:var(--card);border-radius:var(--r);padding:clamp(16px,2.4vw,26px)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:24px}
+.sport{position:relative;display:block;text-align:left;background:var(--card);border-radius:24px;overflow:hidden;padding:0;border:2px solid transparent;transition:border-color .2s,transform .2s}
+.sport:hover{border-color:var(--lime);transform:translateY(-3px)}
+.sport .cap{display:flex;align-items:center;gap:14px;padding:18px 20px 20px}
+.sport .cap>span:first-child{flex:1}
+.sport b{display:block;font-size:clamp(20px,2.4vw,26px);line-height:1.15;font-weight:720;font-stretch:110%;letter-spacing:-.015em}
+.go{width:44px;height:44px;border-radius:50%;background:var(--lime);color:var(--bg);display:grid;place-items:center;flex:none}
+.go svg{width:20px}
+.soon{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:26px}
+.soon h2{font-size:16px;margin-right:6px}
+.soon li{display:flex;align-items:center;gap:8px;border:1px dashed #3A4354;color:var(--mute);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:550}
+.soon ul{display:flex;flex-wrap:wrap;gap:8px}.soon li svg{width:18px}
+
+/* intake */
+legend{font-size:19px;font-weight:700;margin-bottom:12px;padding:0}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;border-radius:16px;background:var(--card);border:2px solid var(--card);cursor:pointer;transition:border-color .2s,background .2s}
+.opt:hover{background:var(--up)}
+.opt input{appearance:none;width:22px;height:22px;margin:0;border-radius:50%;border:2px solid #566075;flex:none;transition:.15s}
+.opt input:checked{border:7px solid var(--lime);background:var(--bg)}
+.opt:has(:checked){border-color:var(--lime);background:var(--up)}
+.opt:has(:focus-visible){outline:3px solid var(--lime);outline-offset:3px}.opt input:focus-visible{outline:0}
+.opt b{display:block;font-weight:650;line-height:1.3}
+.brief{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-top:22px}
+.brief p{flex:1 1 320px}
+
+/* camera */
+.specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 18px}
+.specs div{border-top:2px solid var(--line);padding-top:10px}
+.specs dt{color:var(--mute);font-size:14px}
+.specs dd{font-size:clamp(18px,2.6vw,28px);line-height:1.15;font-weight:720;font-stretch:108%;letter-spacing:-.015em;margin-top:2px}
+.dia h2{font-size:17px;margin-bottom:12px}
+.check{display:grid;gap:4px;margin-top:8px}
+.check label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
+.check input{appearance:none;width:24px;height:24px;border-radius:8px;border:2px solid #566075;margin:0;flex:none;display:grid;place-items:center}
+.check input:checked{background:var(--lime);border-color:var(--lime)}
+.check input:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(42deg)}
+.drop{display:grid;place-items:center;text-align:center;gap:6px;min-height:150px;padding:18px;border:2px dashed #475166;border-radius:16px;cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{border-color:var(--lime);background:var(--up)}
+.drop svg{width:30px;color:var(--lime)}
+.drop:has(:focus-visible){outline:3px solid var(--lime);outline-offset:3px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+video{width:100%;max-height:220px;border-radius:14px;background:#000;display:block}
+.or{text-align:center;color:var(--mute);margin:10px 0}
+.full{width:100%}
+
+/* analysing */
+.scan{max-width:460px;margin:auto;text-align:center}
+.scan svg{max-width:300px;margin:0 auto 12px}
+.scan li{display:flex;gap:12px;align-items:center;padding:10px 0;color:var(--mute);transition:color .3s}
+.scan li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--line);transition:.3s}
+.scan li.on{color:var(--ink)}.scan li.on::before{background:var(--lime)}
+.scan ul{width:max-content;max-width:100%;margin:14px auto 0;text-align:left}
+
+/* breakdown */
+.diag{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:stretch}
+.stage{position:relative;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.stage>svg{flex:1;max-height:440px}
+.play{display:flex;gap:12px;align-items:center;padding:12px 16px 16px}
+.play button{width:44px;height:44px;border-radius:50%;background:var(--lime);color:var(--bg);display:grid;place-items:center;flex:none}
+.play button svg{width:18px}
+.track{flex:1}
+input[type=range]{appearance:none;width:100%;height:28px;background:none;margin:0;display:block;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:9px;background:#3A4354}
+input[type=range]::-moz-range-track{height:5px;border-radius:9px;background:#3A4354}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:20px;height:20px;margin-top:-7.5px;border-radius:50%;background:#fff}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.ticks .on{color:var(--ink);font-weight:650}
+.saw{display:grid;gap:6px;margin:14px 0}
+.saw button{display:flex;gap:14px;width:100%;text-align:left;padding:14px;border-radius:14px;transition:background .2s}
+.saw button:hover,.saw button.on{background:var(--up)}
+.saw i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:750;font-size:15px;color:var(--bg);background:var(--amber);flex:none}
+.saw .ok i{background:var(--lime)}
+.saw em{font-style:normal;font-size:13px;font-weight:650;color:var(--amber);white-space:nowrap}
+.saw .ok em{color:var(--lime)}
+.saw .h{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.saw p{color:var(--mute);margin-top:3px;font-size:15px}
+.note{font-size:14px;color:var(--mute);line-height:1.45}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.cue{background:var(--lime);color:#12160A;border-radius:16px;padding:18px;margin:14px 0 8px}
+.cue p{font-size:19px;line-height:1.35;font-weight:650;letter-spacing:-.005em}
+.cue p+p{margin-top:12px;padding-top:12px;border-top:1px solid #12160a40}
+.cue small{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.drills li{padding:16px 0;border-bottom:1px solid var(--line)}.drills li:last-child{border:0;padding-bottom:4px}
+.drills .h{display:flex;gap:4px 14px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+.dose{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.drills p{color:var(--mute);font-size:15px;margin-top:4px}
+.tag{font-size:13px;font-weight:650;color:var(--lime);display:block}
+.new{animation:flash 1.8s}
+@keyframes flash{0%,35%{background:#b7f34d2e;box-shadow:0 0 0 8px #b7f34d2e;border-radius:4px}}
+.paused .drills{opacity:.38}
+.hold{display:none;background:#EF44441f;border:1.5px solid var(--red);border-radius:16px;padding:16px;margin:14px 0 4px}
+.paused .hold{display:block}.paused .cue,.paused #reset{display:none}
+.hd{display:flex;gap:12px;justify-content:space-between;align-items:center;min-height:32px}
+.link{padding:0;min-height:44px;margin:-6px 0;color:var(--lime);font-weight:600;font-size:15px;text-align:left}
+.link:hover{text-decoration:underline}
+
+.chat{display:flex;flex-direction:column}
+.log{display:flex;flex-direction:column;gap:10px;margin:14px 0;max-height:480px;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+.msg{max-width:90%;padding:12px 15px;border-radius:18px 18px 18px 5px;background:var(--up);align-self:flex-start;animation:up .3s}
+.msg.me{align-self:flex-end;background:#fff;color:var(--bg);border-radius:18px 18px 5px 18px;font-weight:550;overflow-wrap:anywhere}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.msg p+p{margin-top:8px}
+.swap{margin-top:10px;padding-top:10px;border-top:1px solid #3A4354;font-size:15px}
+.swap s{color:var(--mute)}
+.msg.stop{max-width:100%;width:100%;background:#2A1518;border:1.5px solid var(--red);border-radius:18px}
+.stop h3{display:flex;align-items:center;gap:10px;font-size:19px;margin-bottom:8px}
+.stop h3 svg{width:26px;color:var(--red);flex:none}
+.stop .do{border-left:0;background:#F59E0B1f;color:#FFD591;padding:10px 13px;border-radius:12px;margin-top:10px}
+.dots{display:flex;gap:5px;padding:17px 16px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:b 1s infinite alternate}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes b{to{opacity:.25}}
+.chips{display:grid;gap:8px}
+.chips button{text-align:left;min-height:44px;padding:10px 14px;border:1.5px solid #3A4354;border-radius:14px;font-size:15px;line-height:1.35}
+.chips button:hover{border-color:var(--lime)}
+form{display:flex;gap:8px;margin-top:12px}
+form input{flex:1;min-height:50px;padding:0 16px;border-radius:14px;border:1.5px solid #3A4354;background:var(--bg)}
+form input::placeholder{color:#8590A4}
+form .btn{min-height:50px;padding:0 18px}
+
+/* progress */
+.stats{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;margin-bottom:18px}
+.stats dt{color:var(--mute);font-size:14px}.stats dd{font-size:26px;font-weight:720;line-height:1.1;font-stretch:108%}
+.stats .big dd{font-size:60px;letter-spacing:-.03em}
+.seg{display:inline-flex;background:var(--card);border-radius:14px;padding:4px}
+.seg button{min-height:44px;padding:0 16px;border-radius:11px;color:var(--mute);font-weight:600}
+.seg [aria-pressed=true]{background:var(--up);color:var(--ink)}
+.plot{position:relative;touch-action:pan-y}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--up);border:1px solid #3A4354;border-radius:10px;padding:7px 11px;font-size:14px;white-space:nowrap;transform:translateX(-50%)}
+.tip b{display:block;font-size:17px}
+.plot svg:focus-visible{outline-offset:6px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--lime);font-weight:600;font-size:15px}
+summary::before{content:"+";margin-right:8px}details[open] summary::before{content:"–"}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{text-align:left;padding:9px 0;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:550}
+td:last-child,th:last-child{text-align:right}
+.log2 li{display:flex;gap:16px;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}.log2 li:last-child{border:0}
+.log2 b{font-size:21px;font-variant-numeric:tabular-nums}
+
+/* pricing */
+dialog{border:0;border-radius:24px;background:var(--card);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:clamp(18px,4vw,32px);overflow:auto}
+dialog::backdrop{background:#05070bcc}
+dialog[open]{animation:up .3s}
+.x{width:44px;height:44px;border-radius:50%;background:var(--up);display:grid;place-items:center;flex:none}.x svg{width:18px}
+.tier{border-radius:18px;padding:20px;background:var(--bg);display:flex;flex-direction:column}
+.tier.p{background:var(--lime);color:#12160A}
+.price{font-size:40px;font-weight:750;font-stretch:110%;letter-spacing:-.03em;line-height:1.1;margin:6px 0 14px}
+.price small{font-size:16px;letter-spacing:0;font-weight:600}
+.tier li{display:flex;gap:10px;padding:5px 0;line-height:1.4}.tier li svg{width:18px;flex:none;margin-top:2px;align-self:flex-start}
+.tier .btn{margin-top:auto;background:var(--bg);color:var(--ink)}.tier ul{margin-bottom:18px}
+
+@media(max-width:820px){.two,.diag,.plan{grid-template-columns:minmax(0,1fr)}.stage>svg{max-height:380px}}
+@media(max-width:560px){
+ .sports{gap:14px}.sport .art{height:200px;overflow:hidden;display:grid;align-items:center}
+ .bar .btn{flex:1}.two.tiers{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <button class="logo" id="home" aria-label="DialedForm, back to start"><svg viewBox="0 0 28 28" fill="none" stroke-width="3" stroke-linecap="round"><path d="M22.5 5.5A12 12 0 1 0 26 14" stroke="#fff"/><path d="M14 14 22.5 5.5" stroke="#B7F34D"/><circle cx="14" cy="14" r="3" fill="#B7F34D"/></svg>DialedForm</button>
+  <nav aria-label="Main">
+    <button data-tab="coach"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="4" r="2.4"/><path d="M10 7v6m0 0-4 5m4-5 4 5M4 9l6-1 6-3"/></svg>Coach</button>
+    <button data-tab="progress"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 15 5-6 4 3 7-8"/></svg>Progress log</button>
+  </nav>
+  <button class="pro" id="pro">$10.99/mo Pro</button>
+</div></header>
+<main class="wrap" id="view"></main>
+<footer><div class="wrap">Prototype demo with simulated AI feedback for demonstration purposes. General training cues only—not medical advice.</div></footer>
+
+<dialog id="pricing" aria-labelledby="pt">
+  <div class="hd" style="margin-bottom:18px"><h2 id="pt" style="font-size:28px">Simple pricing</h2><button class="x" id="close" aria-label="Close pricing"><svg viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m3 3 12 12M15 3 3 15"/></svg></button></div>
+  <div class="two tiers">
+    <div class="tier"><h3>Free</h3><p class="price">$0</p><ul data-ticks="2 guided captures a month|Basic camera guides"></ul><button class="btn" id="stay" style="background:var(--up)">Stay on Free</button></div>
+    <div class="tier p"><h3>Pro</h3><p class="price">$10.99<small>/mo</small></p><ul data-ticks="25 AI video breakdowns a month|Full drill library|Constraint-aware chat|Progress tracking"></ul><button class="btn" id="buy">Try Pro in this demo</button></div>
+  </div>
+  <p class="note" style="margin-top:16px">Fair-use cap keeps coaching affordable vs. $14.99–$15.99 single-sport apps.</p>
+</dialog>
+
+<script>
+{
+"use strict";
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const LIME='#B7F34D',AMBER='#F59E0B';
+const ICON={
+  arrow:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>',
+  tick:'<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9.5 4 4 8-9"/></svg>',
+  play:'<svg viewBox="0 0 18 18" fill="currentColor"><path d="M4 2.5v13a1 1 0 0 0 1.5.8l10-6.5a1 1 0 0 0 0-1.6l-10-6.5A1 1 0 0 0 4 2.5Z"/></svg>',
+  pause:'<svg viewBox="0 0 18 18" fill="currentColor"><rect x="3" y="2" width="4.5" height="14" rx="1.5"/><rect x="10.5" y="2" width="4.5" height="14" rx="1.5"/></svg>',
+  chip:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="5" width="10" height="10" rx="2.5"/><path d="M8 2v3m4-3v3M8 15v3m4-3v3M2 8h3m-3 4h3m10-4h3m-3 4h3"/></svg>',
+  up:'<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 20V5m-6 6 6-6 6 6M4 20v5h22v-5"/></svg>',
+  stop:'<svg viewBox="0 0 26 26" fill="none"><path d="M8 1.5h10L24.5 8v10L18 24.500H8L1.5 18V8Z" fill="currentColor"/><path d="M10 8.500v9m6-9v9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+
+/* ------------------------------------------------------------------ data */
+// Side-view poses are joint angles (0 = up, 90 = forward, 180 = down), rooted at the ankle.
+// [shin, thigh, torso, upperArm, forearm, lift, propGap]
+const SEATED=[-5,-88];
+const SIDE={
+  shot:{x:150,prop:'ball',f:[[25,-35,18,155,75,0,14],[14,-16,6,75,-10,0,14],[2,0,2,32,24,24,52]]},
+  hammer:{x:165,prop:'dbSide',f:[[3,-3,2,180,170,0,0],[3,-3,0,172,95,0,0],[3,-3,-5,146,28,0,0]]},
+  incline:{x:235,prop:'dbEnd',gear:'inclineSeat',f:[[...SEATED,-38,181,176,0,0],[...SEATED,-38,170,100,0,0],[...SEATED,-38,150,38,0,0]]},
+  preacher:{x:190,prop:'dbEnd',gear:'preacher',f:[[...SEATED,14,130,118,0,0],[...SEATED,14,130,62,0,0],[...SEATED,12,130,8,0,0]]},
+  bench:{x:275,prop:'plate',gear:'flat',f:[[-8,-100,-88,5,2,0,0],[-8,-100,-88,108,-6,0,0],[-8,-100,-88,62,-22,0,0]]},
+  close:{x:275,prop:'plate',gear:'flat',f:[[-8,-100,-88,118,-2,0,0],[-8,-100,-88,70,-18,0,0],[-8,-100,-88,14,-2,0,0]]},
+  inclinePress:{x:275,prop:'dbEnd',gear:'inclineBench',f:[[-8,-98,-52,4,2,0,0],[-8,-98,-52,122,6,0,0],[-8,-98,-52,50,-14,0,0]]},
+  squat:{x:160,prop:'barBack',f:[[3,-3,4,205,25,0,0],[20,-50,24,212,34,0,0],[31,-78,37,216,42,0,0]]},
+  goblet:{x:160,prop:'goblet',gear:'wedge',f:[[3,-3,2,158,28,0,0],[24,-52,14,150,26,0,0],[36,-86,22,142,26,0,0]]},
+  box:{x:175,prop:'barBack',gear:'box',f:[[3,-3,4,205,25,0,0],[14,-52,30,216,40,0,0],[17,-86,38,220,44,0,0]]}
+};
+// Front/rear-view poses are joint positions; the shooting side is drawn on the right (rear view).
+const J=['head','sL','shoulder','eL','elbow','wL','wrist','hL','hip','kL','knee','aL','ankle','ball'];
+const FRONT={
+  stand:[[[180,132],[152,170],[208,170],[143,212],[217,212],[140,252],[220,252],[163,245],[197,245],[161,299],[199,299],[160,352],[200,352],[0,-90]]],
+  line:[
+    [[180,150],[152,188],[208,188],[143,226],[228,224],[170,232],[196,232],[163,260],[197,260],[154,306],[206,306],[160,352],[200,352],[183,216]],
+    [[180,132],[152,170],[208,168],[148,136],[246,146],[174,108],[208,110],[163,248],[197,248],[159,300],[201,300],[160,352],[200,352],[192,93]],
+    [[180,112],[152,150],[206,145],[146,112],[232,108],[160,76],[204,72],[163,226],[197,226],[161,280],[199,280],[160,332],[200,332],[176,26]]],
+  drift:[
+    [[172,150],[146,190],[200,186],[137,228],[218,224],[162,232],[188,232],[152,260],[187,258],[143,306],[200,306],[160,352],[200,352],[175,216]],
+    [[160,122],[136,162],[190,154],[130,128],[204,120],[160,98],[194,80],[150,236],[184,232],[150,288],[188,284],[153,340],[193,336],[180,64]],
+    [[142,136],[120,176],[172,168],[116,140],[190,132],[136,104],[188,90],[132,250],[166,246],[122,302],[166,300],[122,352],[164,352],[196,24]]]
+};
+
+const SHOTS={
+  corner:{n:'Corner 3-Pointer',d:'Set feet, tight sideline',p:[47.2,6],aim:180,sg:-1,dist:[10,12],side:'In the corner, the edge of the backboard sits just behind the rim, so a few degrees off is enough to clip it.',short:'From three-point range, that gap shows up as front rim.',fade:'The tight sideline makes it easy to lean back toward the court.',
+    drill:{n:'Corner catch, set, shoot',s:4,r:'6 shots each corner',w:'Rehearses the fix from the exact spot where you miss.'}},
+  free:{n:'Free Throw',d:'Same shot, same spot, every time',p:[25,19],aim:-90,sg:1,dist:[10,12],side:'With no defender to blame, a repeat miss here points to setup rather than timing.',short:'There is no run-up at the line, so your legs have to start the shot.',fade:'At the line there is no momentum to explain it, so the lean starts in your stance.',
+    drill:{n:'Two-shot free-throw sets',s:5,r:'2 shots, then walk away',w:'Matches game rhythm, so you practice resetting the same stance.'}},
+  pull:{n:'Pull-Up Midrange',d:'Off the dribble, on balance',p:[34,18],aim:null,sg:1,dist:[12,15],side:'Off the dribble, your last step often lands turned.',short:'Off the dribble, you rise before your hips are under you.',fade:'You are still carrying sideways speed from your last dribble.',
+    drill:{n:'One-dribble stop and rise',s:4,r:'5 each direction',w:'Teaches you to kill your momentum before the ball goes up.'}}
+};
+const MISSES={
+  side:{n:'Hitting the side of the backboard',t:'hitting the side of the backboard',look:'foot aim, elbow line and where your follow-through points',rig:'line',front:1,ang:45,view:{corner:'45° sideline-to-baseline',free:'45° front angle',pull:'45° front angle'},h:[4,5],ht:'Chest height',
+    f:[['Dip','ankle','Feet aim past the rim',0,s=>'Your toes point at the backboard, and your hips follow your toes. '+s.side],['Set','elbow','Elbow outside the wrist',0,()=>'At the set point your elbow flares wide, so the ball gets pushed across your body instead of straight up.'],['Release','wrist','High, relaxed follow-through',1,()=>'Your arm reaches full extension and holds. Keep this. It only needs to start from a straighter line.']],
+    cue:'Point your toes just inside the rim, then bring your elbow under the ball before you go up.',
+    drills:[{n:'Wall-line form shots',s:3,r:'10 reps',w:'A line on the wall shows right away when your elbow drifts wide.'},{n:'One-hand form shooting from 5 ft',s:3,r:'10 makes',w:'With no guide hand, a crooked push has nowhere to hide.'}]},
+  short:{n:'Consistently short',t:'coming up short',look:'leg load, dip timing and release height',rig:'shot',ang:90,view:{corner:'90° side profile',free:'90° side profile',pull:'90° side profile'},h:[3,4.5],ht:'Hip-to-chest height',
+    f:[['Dip','knee','Shallow leg load',0,s=>'Your knees bend less on short misses than on makes, so your arms do the extra work. '+s.short],['Set','elbow','Ball pauses at the set point',0,()=>'The ball stops at your forehead for a beat. By the time you release, your leg drive is already spent.'],['Release','wrist','Strong wrist snap',1,()=>'Your wrist finishes fully and the ball leaves with clean backspin. Keep this part as it is.']],
+    cue:'Sit a little deeper, then let the ball and your legs rise together with no stop at the top.',
+    drills:[{n:'Dip-and-go one-motion shots',s:3,r:'8 reps from 8 ft',w:'Links leg drive to release so power is not lost in a pause.'},{n:'Step-back range ladder',s:3,r:'3 makes at each of 4 spots',w:'Adds distance only while your legs, not your arms, are supplying it.'}]},
+  fade:{n:'Fading left/right',t:'fading left or right',look:'takeoff balance, hip drift and landing spot',rig:'drift',ang:180,view:{corner:'Front view, just off the shot line',free:'Directly behind you',pull:'Directly behind you'},h:[4,5],ht:'Chest height',
+    f:[['Dip','ankle','Weight loads one foot',0,s=>'You sink into one side before you jump. '+s.fade],['Rise','hip','Hips slide on the way up',0,()=>'Your hips leave the middle of your stance early, and your shoulders tilt to make up for it.'],['Land','ankle','Landing off your takeoff spot',0,()=>'You land about a shoe-width to the side of where you jumped, on most of the reps in this clip.']],
+    cue:'Push the floor evenly with both feet and land where you took off.',
+    drills:[{n:'Stick-the-landing shots',s:3,r:'8 reps, hold 2 seconds',w:'Holding the landing tells you at once whether you jumped straight.'},{n:'Tape-box jump shots',s:3,r:'8 reps',w:'A taped box gives your feet a clear target to land in.'}]}
+};
+const GOALS={
+  biceps:{n:'Biceps not growing',d:'Training them, not seeing change',ex:['hammer','incline','preacher']},
+  chest:{n:'Weak chest press',d:'Stalled or uneven pressing',ex:['bench','inclinePress','close']},
+  squat:{n:'Squat depth',d:'Stopping high or tipping forward',ex:['squat','goblet','box']}
+};
+const EX={
+  hammer:{n:'Brachialis — Hammer Curls',s:'hammer curls',g:'curl',look:'elbow drift, swing and how you lower the weight',ang:90,view:'Strict 90° side profile',dist:[6,8],h:[3,5],ht:'Hip-to-shoulder height',
+    f:[['Bottom','elbow','Full stretch at the bottom',1,'You straighten your arm on every rep. Keep that full range.'],['Middle','wrist','Neutral grip holds',1,'Your thumb stays up through the middle, which keeps the work on the brachialis and forearm.'],['Top','elbow','Elbow swings forward',0,'Your upper arm drifts forward and your torso leans back near the top, so your shoulder finishes the rep.']],
+    cue:'Pin your elbow to your ribs, stop when your forearm stops moving, and take three seconds down.',
+    drills:[{n:'Wall-supported hammer curls',s:3,r:'10–12 reps',w:'Your back on the wall takes away the swing, so the arm does the work.'},{n:'Slow-lower hammer curls',s:3,r:'8 reps, 3 seconds down',w:'More time under load without needing heavier dumbbells.'},{n:'Cross-body hammer curls',s:2,r:'12 reps each arm',w:'Adds upper-arm volume from a slightly different path.'}]},
+  incline:{n:'Long head — Incline Curls',s:'incline curls',g:'curl',look:'shoulder position, bottom stretch and elbow drift',ang:90,view:'90° side profile',dist:[7,9],h:[2.5,4],ht:'Hip-to-chest height',
+    f:[['Bottom','elbow','Arms hang behind your torso',1,'Your elbow starts behind your body. That is the long-head stretch this exercise is for.'],['Middle','wrist','First half is rushed',0,'The weight speeds through the lower half, where the stretch does the most for you.'],['Top','elbow','Elbow drifts forward',0,'Your upper arm swings up at the top and gives away the stretched position.']],
+    cue:'Let your upper arm hang still and curl slowly out of the bottom.',
+    drills:[{n:'Incline curls, 2-second start',s:3,r:'8–10 reps',w:'Slows the stretched half so momentum cannot do it.'},{n:'Bottom-half incline partials',s:2,r:'12 reps',w:'Adds work in the range you are currently skipping.'},{n:'Behind-the-body cable curls',s:3,r:'12 reps each arm',w:'Keeps the long head stretched with steady cable tension.'}]},
+  preacher:{n:'Short head — Preacher Curls',s:'preacher curls',g:'curl',look:'arm contact, bottom range and tempo',ang:90,view:'90° side profile',dist:[6,8],h:[3,4],ht:'Elbow height',
+    f:[['Bottom','elbow','Stops before full range',0,'You turn the rep around early and miss the bottom of the curl.'],['Middle','elbow','Arm stays on the pad',1,'Your upper arm keeps contact with the pad, so your shoulder stays out of it.'],['Top','wrist','Resting at the top',0,'Your forearm goes vertical and the tension drops off for a moment between reps.']],
+    cue:'Lower until your arm is nearly straight, then turn around just before your forearm is vertical.',
+    drills:[{n:'Slow-lower preacher curls',s:3,r:'8 reps, 3 seconds down',w:'Builds control in the bottom range you are cutting short.'},{n:'Preacher curls, 1-second bottom pause',s:3,r:'8 reps, lighter',w:'Removes the bounce so the biceps starts every rep.'},{n:'Cable preacher curls',s:2,r:'12–15 reps',w:'Cable tension stays on at the top, where a dumbbell lets go.'}]},
+  bench:{n:'Mid chest — Flat Bench Press',s:'flat bench press',g:'press',look:'bar path, touch point and elbow position',ang:90,view:'90° side profile',dist:[8,10],h:[2,3],ht:'Bench height',
+    f:[['Start','wrist','Stacked at lockout',1,'The bar starts right over your shoulders with straight wrists.'],['Touch','wrist','Forearm close to vertical',1,'Your wrist stays over your elbow at the chest, so force goes straight into the bar.'],['Press','elbow','Bar drifts back too early',0,'Off the chest the bar heads for your face before it goes up, and the rep slows there.']],
+    cue:'Drive the bar up off your chest first, then let it travel back over your shoulders.',
+    drills:[{n:'Paused bench press',s:4,r:'5 reps, 1-second pause',w:'Builds strength off the chest, where your bar path breaks down.'},{n:'Dumbbell floor press',s:3,r:'8–10 reps',w:'Trains a straight press with a shorter range.'},{n:'Chest-supported row',s:3,r:'10 reps',w:'A stronger upper back gives you a steadier base to press from.'}]},
+  inclinePress:{n:'Upper chest — Incline Dumbbell Press',s:'incline dumbbell press',g:'press',look:'bench angle, elbow path and depth',ang:45,view:'45° front angle',dist:[8,10],h:[3,4],ht:'Seated shoulder height',
+    f:[['Start','wrist','Dumbbells over your shoulders',1,'You start stacked, with your arms vertical and steady.'],['Bottom','elbow','Good, controlled depth',1,'Your elbows drop below the bench line without a bounce.'],['Press','wrist','Weights drift toward your face',0,'Halfway up, the dumbbells slide back and your front shoulders take over.']],
+    cue:'Press up in line with your upper chest and bring your biceps toward each other.',
+    drills:[{n:'Low-incline dumbbell press',s:3,r:'8–10 reps at 30°',w:'A lower bench shifts work from the shoulders to the upper chest.'},{n:'Low-to-high cable fly',s:3,r:'12 reps',w:'Practices the upward, inward path your press is missing.'},{n:'Incline press with 3-second lower',s:2,r:'8 reps, lighter',w:'Gives you time to feel and fix the drift.'}]},
+  close:{n:'Triceps lockout — Close-Grip Bench',s:'close-grip bench press',g:'press',look:'elbow tuck, bar path and lockout speed',ang:90,view:'90° side profile',dist:[8,10],h:[2,3],ht:'Bench height',
+    f:[['Touch','elbow','Elbows stay tucked',1,'Your upper arms stay close to your sides, which loads the triceps.'],['Press','elbow','Speed drops halfway',0,'The bar slows as your triceps take over from your chest.'],['Lockout','wrist','Stops short of lockout',0,'Your last few reps finish with a soft elbow, so the triceps skip the part you came for.']],
+    cue:'Push through the middle and finish every rep with straight elbows.',
+    drills:[{n:'Close-grip pin press',s:4,r:'4–5 reps from mid-range',w:'Starts each rep at the exact height where you slow down.'},{n:'Rope pushdown, 1-second squeeze',s:3,r:'12 reps',w:'Builds the finish without tiring your chest.'},{n:'Close-grip push-ups',s:2,r:'8–15 reps',w:'Extra lockout volume that is easy to recover from.'}]},
+  squat:{n:'Quads — High-Bar Back Squat',s:'high-bar back squats',g:'squat',look:'hip depth, torso lean and bar balance',ang:90,view:'90° side profile',dist:[8,10],h:[2.5,3.5],ht:'Hip height',
+    f:[['Stand','hip','Solid, stacked start',1,'The bar sits over mid-foot and you brace before you move.'],['Descent','hip','Hips go back first',0,'Your hips travel back before your knees bend, which tips your chest forward.'],['Bottom','knee','Turning around above parallel',0,'Your hip crease stops just higher than your knee on most reps.']],
+    cue:'Bend your knees and hips together, and sit down between your feet instead of back.',
+    drills:[{n:'Tempo back squats',s:3,r:'5 reps, 3 seconds down',w:'A slow descent gives you time to stay upright and reach depth.'},{n:'Paused goblet squats',s:3,r:'8 reps, 2-second pause',w:'The front weight helps you sit deeper with a tall chest.'},{n:'Knee-to-wall ankle rocks',s:2,r:'10 each side',w:'More ankle bend lets your knees move forward so you can go lower.'}]},
+  goblet:{n:'Ankle range — Heels-Up Goblet Squat',s:'heels-up goblet squats',g:'squat',look:'heel pressure, knee travel and torso angle',ang:45,view:'45° front angle',dist:[7,9],h:[2,3],ht:'Knee-to-hip height',
+    f:[['Stand','ankle','Even foot pressure',1,'Your weight is spread across the whole foot before you start.'],['Descent','shoulder','Chest stays tall',1,'The front weight is doing its job and your torso stays upright.'],['Bottom','hip','Quick bounce at the bottom',0,'You reach good depth but rush out of it, so you never own the position.']],
+    cue:'Let your knees travel over your toes and spend two full seconds at the bottom.',
+    drills:[{n:'Heels-up goblet squats, 2-second hold',s:3,r:'8 reps',w:'Builds comfort and control at the depth you want.'},{n:'Knee-to-wall ankle rocks',s:2,r:'10 each side',w:'Works on ankle bend so you rely less on the wedge.'},{n:'Split squats, front foot flat',s:3,r:'8 each leg',w:'Trains deep knee bend one leg at a time.'}]},
+  box:{n:'Hips — Box Squat',s:'box squats',g:'squat',look:'hip control, box contact and drive',ang:90,view:'90° side profile',dist:[8,10],h:[2,3],ht:'Box-to-hip height',
+    f:[['Stand','hip','Strong brace',1,'Your ribs and hips stay stacked before each rep.'],['Descent','hip','Controlled reach back',1,'You find the box with your hips and do not lose balance.'],['Box','hip','Dropping the last few inches',0,'You fall onto the box and rock forward to get up, so your hips lose tension.']],
+    cue:'Touch the box quietly, stay tight, and drive straight up without rocking.',
+    drills:[{n:'Soft-touch box squats',s:4,r:'5 reps',w:'A light touch keeps your hips working through the bottom.'},{n:'Step-down box ladder',s:3,r:'5 reps, lower box each set',w:'Earns depth a few inches at a time.'},{n:'Dumbbell Romanian deadlift',s:3,r:'8–10 reps',w:'Strengthens the hips that control your descent.'}]}
+};
+
+// How each constraint changes the plan: i = drill slot that is replaced.
+const ADAPT={
+ shot:{
+  shoulder:{l:'limited shoulder range',cue:'Forget textbook elbow height. Load your legs, keep the dip short, and release on the way up with the ball straight over your elbow.',say:'Got it. I won’t ask you to force that elbow higher. Your power can come from leg load and dip timing, and your accuracy from a straight release line at the height you can reach comfortably.',i:0,d:{n:'Low-set leg-drive shots',s:3,r:'8 reps from 8 ft',w:'Builds range from your legs with your elbow in its comfortable zone.'}},
+  small:{l:'lower set point',cue:'Start the ball up as your knees start to straighten, and let it go just before the top of your jump.',say:'A lower set point is fine. It just needs earlier timing. Release on the way up, before the top of your jump, so your leg drive carries the ball. A little more arc makes up for the lower start.',i:1,d:{n:'Early-release rhythm shots',s:3,r:'8 reps from 10 ft',w:'Times release to your leg drive instead of to jump height.'}},
+  long:{l:'longer limbs',cue:'Keep the dip compact so the ball has less distance to travel, then hold your finish.',say:'Longer arms mean the ball travels further, so small errors have more room to grow. We’ll shorten the dip and keep the path simple.',i:1,d:{n:'No-dip catch and shoot',s:3,r:'8 reps from 10 ft',w:'Shortens the ball path so your release repeats more easily.'}},
+  lower:{l:'limited leg range',cue:'Use the knee bend you have, but make it quick and rhythmic. Speed can replace some depth.',say:'We’ll stop chasing a deeper bend. A shorter, quicker dip can still pass leg drive into the ball. I’ve moved one drill closer to match.',i:2,d:{n:'Quick-dip shots from close range',s:3,r:'8 reps from 6 ft',w:'Practices rhythm inside the bend you have today.'}},
+  equip:{l:'no hoop today',cue:'No hoop needed. Shoot at a spot on the wall and judge the line, not the make.',say:'You can work on this without a hoop. I’ve swapped the court drill for a partner-free wall version.',i:2,d:{n:'Wall-target form shots',s:4,r:'10 reps',w:'A tape target gives you feedback on line and arc anywhere.'}}},
+ curl:{
+  shoulder:{l:'limited shoulder range',cue:'Keep your elbow at your side or slightly in front, and only use the range that feels smooth.',say:'We’ll keep your upper arm out of the position your shoulder doesn’t like. Your biceps still gets plenty of work with the elbow by your side.',i:0,d:{n:'Seated curls, elbow at side',s:3,r:'10–12 reps',w:'Trains the same muscles with very little shoulder movement.'}},
+  long:{l:'longer arms',cue:'Your reps cover more distance, so pick a lighter weight and keep every inch controlled.',say:'Longer arms mean more work per rep, so don’t compare your dumbbells to anyone else’s. I’ve lowered the rep target and slowed the tempo.',i:1,d:{n:'Controlled full-range curls',s:3,r:'6–8 reps, 3 seconds down',w:'Quality reps count for more when each one is longer.'}},
+  lower:{l:'limited lower-body range',cue:'Sit down for these so your legs and back stay out of it.',say:'Easy fix. We’ll do the work seated so your lower body has nothing to hold.',i:2,d:{n:'Seated alternating curls',s:3,r:'10 each arm',w:'Takes standing balance out of the exercise.'}},
+  equip:{l:'limited equipment',cue:'Use a band or a loaded backpack, and slow the lowering to three seconds.',say:'No problem. A band or a backpack works if you control the tempo.',i:2,d:{n:'Band or backpack curls',s:3,r:'12–20 reps',w:'Higher reps close to fatigue still build muscle.'}}},
+ press:{
+  shoulder:{l:'limited shoulder range',cue:'Tuck your elbows to about 45° and stop where your shoulder still feels smooth.',say:'We’ll shorten the bottom of the press and tuck the elbows. The floor sets your depth, so you don’t need to force the range.',i:0,d:{n:'Neutral-grip floor press',s:3,r:'8–10 reps',w:'Trains your press while the floor limits shoulder stretch.'}},
+  long:{l:'longer arms',cue:'Go slightly wider with your grip and use a pause to own the bottom.',say:'Long arms give you a longer press, so the bottom is harder for you than for most. A slightly wider grip and paused reps suit your build.',i:1,d:{n:'Paused dumbbell press',s:3,r:'6–8 reps, 1-second pause',w:'Builds strength at the bottom of your longer range.'}},
+  lower:{l:'limited lower-body range',cue:'Put your feet on plates or a low step so you can push without straining your hips.',say:'Leg drive is optional here. Raise your feet a little to take the stretch off your hips, and keep the load moderate.',i:2,d:{n:'Feet-elevated-on-plates press',s:3,r:'8 reps',w:'Gives you a stable base inside your comfortable hip range.'}},
+  equip:{l:'limited equipment',cue:'Push-ups can carry this plan. Change the angle to change the difficulty.',say:'We can do this with push-ups. Hands on a chair makes them easier, feet up makes them harder.',i:2,d:{n:'Tempo push-ups',s:4,r:'8–15 reps, 3 seconds down',w:'Builds pressing strength with no bench needed.'}}},
+ squat:{
+  shoulder:{l:'limited shoulder range',cue:'Hold the weight in front or use a safety bar. Your legs won’t know the difference.',say:'You don’t need to force a bar rack position. Holding the load in front takes the strain off your shoulder and often makes depth easier too.',i:0,d:{n:'Goblet or safety-bar squats',s:3,r:'8 reps',w:'Trains the same squat without reaching your arms back.'}},
+  long:{l:'longer thighs',cue:'Some forward lean is normal for your build. Take a slightly wider stance and keep the weight over mid-foot.',say:'Longer thighs mean more lean, and that’s your build, not a flaw. I’ve dropped the upright-torso target. We’ll judge balance over mid-foot instead.',i:1,d:{n:'Wide-stance heels-up squats',s:3,r:'8 reps',w:'A wider stance and raised heels make depth easier with long thighs.'}},
+  lower:{l:'limited ankle, knee or hip range',cue:'Raise your heels, squat to the depth you control, and pause there.',say:'We’ll work with the depth you control today. Raising your heels lowers how much ankle bend you need, and the box gives you a clear stopping point.',i:2,d:{n:'Heels-up squat to a high box',s:3,r:'8 reps',w:'Sets a repeatable depth inside your current range.'}},
+  equip:{l:'limited equipment',cue:'Slow the lowering and work one leg at a time to make light weight feel heavy.',say:'You don’t need a rack. Single-leg work and slow tempo make a light load plenty.',i:2,d:{n:'Rear-foot-elevated split squats',s:3,r:'8–12 each leg',w:'A chair and your body weight are enough to challenge your legs.'}}}
+};
+const GENERAL={
+  small:{l:'shorter build',cue:'Set benches and handles so your feet stay flat and your body stays stable.',say:'Shorter limbs often mean a shorter range, so setup matters most. If your feet dangle, put plates under them. Slow the lowering to make each rep count.'},
+  time:{l:'short on time',cue:'Two focused sets of each drill. Stop when your form slips.',say:'Let’s keep the plan and cut the volume. Every drill is now two sets.',sets:2},
+  easy:{l:'lower training load',cue:'Leave three or four good reps in the tank on every set.',say:'We’ll build up slowly. I’ve trimmed each drill to two sets, so stop well before your form breaks.',sets:2}
+};
+
+/* ----------------------------------------------------------------- state */
+const S={tab:'coach',step:1,max:1,sport:'ball',shot:'corner',miss:'side',goal:'biceps',ex:'hammer',adapt:[],held:[],paused:false,log:[],pro:false,chart:'ball'};
+let clip=null, raf=0, run=0, busy=false;
+const sel=()=>{
+  if(S.sport==='ball'){const s=SHOTS[S.shot],m=MISSES[S.miss];return{group:'shot',rig:m.rig,mirror:m.front||(S.miss==='fade'&&S.shot==='corner'),front:m.rig!=='shot',
+    title:`${s.n}, ${m.t}`,look:m.look,view:m.view[S.shot],ang:S.miss==='fade'&&S.shot==='corner'?15:m.ang,dist:S.miss==='fade'?[12,15]:s.dist,h:m.h,ht:m.ht,
+    f:m.f.map(([n,j,t,ok,o])=>({n,j,t,ok,o:o(s)})),cue:m.cue,drills:[...m.drills,s.drill]}}
+  const e=EX[S.ex];return{...e,group:e.g,rig:S.ex,title:`${GOALS[S.goal].n}: ${e.s}`,f:e.f.map(([n,j,t,ok,o])=>({n,j,t,ok,o}))}
+};
+const plan=()=>{
+  const c=sel(),d=c.drills.map(x=>({...x})),cues=[];
+  for(const k of S.adapt){const a=ADAPT[c.group][k]||GENERAL[k];cues.unshift(a);if(a.d)d[a.i]={...a.d,tag:a.l};}
+  for(const k of S.adapt){const a=GENERAL[k];if(a?.sets&&!ADAPT[c.group][k])d.forEach(x=>{if(x.s>a.sets){x.s=a.sets;x.tag??=a.l}})}
+  return{d,cues,base:c.cue}
+};
+
+/* ---------------------------------------------------------------- figure */
+const LEN={shin:62,thigh:62,torso:78,ua:46,fa:44};
+const step=(p,a,l)=>[p[0]+l*Math.sin(a*Math.PI/180),p[1]-l*Math.cos(a*Math.PI/180)];
+const mix=(a,b,t)=>a+(b-a)*t;
+function pose(rig,t,front,mirror){
+  const F=front?FRONT[rig]:SIDE[rig].f, i=Math.min(Math.floor(t),F.length-2<0?0:F.length-2), k=F.length>1?t-i:0, A=F[i], B=F[i+1]||A, p={};
+  if(front){J.forEach((n,x)=>{let q=[mix(A[x][0],B[x][0],k),mix(A[x][1],B[x][1],k)];if(mirror)q[0]=360-q[0];p[n]=q});return p}
+  const v=A.map((x,n)=>mix(x,B[n],k));
+  p.ankle=[SIDE[rig].x,348-v[5]];p.knee=step(p.ankle,v[0],LEN.shin);p.hip=step(p.knee,v[1],LEN.thigh);p.shoulder=step(p.hip,v[2],LEN.torso);
+  p.head=step(p.shoulder,v[2]+(rig==='shot'?6:Math.abs(v[2])>60?0:-v[2]*.35+5),36);p.elbow=step(p.shoulder,v[3],LEN.ua);p.wrist=step(p.elbow,v[4],LEN.fa);
+  p.fa=v[4];p.gap=v[6];p.toe=[p.ankle[0]+24,p.ankle[1]+(v[5]>0?v[5]*.45:0)+4];return p
+}
+const angle=(a,b,c)=>{const u=Math.atan2(a[1]-b[1],a[0]-b[0]),v=Math.atan2(c[1]-b[1],c[0]-b[0]);let d=Math.abs(u-v)*180/Math.PI;return Math.round(d>180?360-d:d)};
+const L=(...p)=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
+const limb=(d,w,c)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ball=(x,y,r=15)=>`<g transform="translate(${x} ${y}) scale(${r/15})"><circle r="15" fill="#E8803A"/><path d="M-15 0H15M0-15V15M-10.5-10.500Q-3 0-10.5 10.500M10.5-10.500Q3 0 10.5 10.5" stroke="#5B2A10" stroke-width="1.6" fill="none"/></g>`;
+const pad=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#475166" stroke-width="13" stroke-linecap="round"/>`;
+const post=d=>`<path d="${d}" stroke="#39424F" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+const GEAR={
+  inclineSeat:post('M172 312V354M142 354H206M126 262 140 354')+pad(154,309,204,309)+pad(142,293,86,221),
+  preacher:post('M128 312V354M100 354H158M174 268V354M158 354H200')+pad(108,309,150,309)+pad(140,234,182,270),
+  flat:post('M110 328V354M212 328V354')+pad(76,322,226,322),
+  inclineBench:post('M206 322V354M124 290V354')+pad(188,321,234,321)+pad(186,317,106,254),
+  wedge:'<path d="M146 358 190 358 146 349Z" fill="#475166"/>',
+  box:'<path d="M66 312H136V358H66Z" fill="#39424F"/><path d="M62 306H140V316H62Z" fill="#475166"/>'
+};
+function propSvg(kind,p){
+  const [x,y]=p.wrist;
+  if(kind==='ball'){const b=step(p.wrist,p.fa,p.gap);return ball(b[0],b[1])}
+  if(kind==='dbSide')return`<g transform="translate(${x} ${y}) rotate(${p.fa+90})"><path d="M0-15V15" stroke="#C9D1DE" stroke-width="5"/><rect x="-10" y="-27" width="20" height="14" rx="3.5" fill="#8390A6"/><rect x="-10" y="13" width="20" height="14" rx="3.5" fill="#8390A6"/></g>`;
+  if(kind==='dbEnd')return`<g transform="translate(${x} ${y})"><path d="M-7-13H7L14 0 7 13H-7L-14 0Z" fill="#8390A6"/><circle r="4.5" fill="#C9D1DE"/></g>`;
+  if(kind==='goblet')return`<g transform="translate(${x+6} ${y+4})"><rect x="-12" y="-9" width="24" height="12" rx="3" fill="#8390A6"/><path d="M0 0V22" stroke="#C9D1DE" stroke-width="6"/><rect x="-12" y="20" width="24" height="12" rx="3" fill="#8390A6"/></g>`;
+  const c=kind==='barBack'?[p.shoulder[0]-9,p.shoulder[1]-7]:[x,y-3];
+  return`<g transform="translate(${c})"><circle r="29" fill="#2A3341" fill-opacity=".82" stroke="#8390A6" stroke-width="3"/><circle r="19" fill="none" stroke="#566075" stroke-width="2"/><circle r="5" fill="#C9D1DE"/></g>`
+}
+function figure(rig,t,{front,mirror,f,on=-1,bare}={}){
+  const p=pose(rig,t,front,mirror),near='#5A667C',far='#353E4D';let o='';
+  if(front){
+    for(const s of['L','']){const n=s?['sL','eL','wL','hL','kL','aL']:['shoulder','elbow','wrist','hip','knee','ankle'];const q=n.map(k=>p[k]);
+      o+=limb(L(q[3],q[4],q[5]),19,near)+limb(L(q[5],[q[5][0]+(q[5][0]<(p.aL[0]+p.ankle[0])/2?-5:5),q[5][1]+7]),13,near)}
+    o+=`<path d="${L(p.sL,p.shoulder,p.hip,p.hL)}Z" fill="${near}" stroke="${near}" stroke-width="20" stroke-linejoin="round"/>`+limb(L([(p.sL[0]+p.shoulder[0])/2,(p.sL[1]+p.shoulder[1])/2],p.head),13,near)+limb(L(p.sL,p.eL,p.wL),14,near)+limb(L(p.shoulder,p.elbow,p.wrist),14,near);
+    o+=`<circle cx="${p.head[0]}" cy="${p.head[1]}" r="18" fill="${near}"/>`;
+    if(p.ball[1]>-50)o+=ball(...p.ball);
+    if(!bare){const n=[(p.sL[0]+p.shoulder[0])/2,(p.sL[1]+p.shoulder[1])/2],h=[(p.hL[0]+p.hip[0])/2,(p.hL[1]+p.hip[1])/2];
+      o+=limb([L(p.wL,p.eL,p.sL,p.shoulder,p.elbow,p.wrist),L(p.aL,p.kL,p.hL,p.hip,p.knee,p.ankle),L(p.head,n,h)].join(''),3,LIME);
+      o+=J.slice(1,13).map(k=>`<circle cx="${p[k][0]}" cy="${p[k][1]}" r="4" fill="#fff"/>`).join('')}
+  }else{
+    const R=SIDE[rig],off=q=>[q[0]-11,q[1]-4];
+    o+=limb(L(...[p.hip,p.knee,p.ankle,p.toe].map(off)),17,far)+limb(L(...[p.shoulder,p.elbow,p.wrist].map(off)),13,far);
+    o+=(GEAR[R.gear]||'');
+    if(R.prop==='barBack')o+=propSvg(R.prop,p);
+    o+=limb(L(p.hip,p.shoulder),31,near)+limb(L(p.hip,p.knee),22,near)+limb(L(p.knee,p.ankle),17,near)+limb(L(p.ankle,p.toe),12,near)+limb(L(p.shoulder,p.head),13,near)+`<circle cx="${p.head[0]}" cy="${p.head[1]}" r="18" fill="${near}"/>`;
+    if(R.prop==='goblet')o+=propSvg(R.prop,p);
+    o+=limb(L(p.shoulder,p.elbow),16,'#6B788F')+limb(L(p.elbow,p.wrist),13,'#6B788F');
+    if(R.prop!=='barBack'&&R.prop!=='goblet')o+=propSvg(R.prop,p);
+    if(!bare)o+=limb(L(p.head,p.shoulder,p.hip,p.knee,p.ankle,p.toe)+L(p.shoulder,p.elbow,p.wrist),3,LIME)+['shoulder','elbow','wrist','hip','knee','ankle'].map(k=>`<circle cx="${p[k][0]}" cy="${p[k][1]}" r="4" fill="#fff"/>`).join('')
+  }
+  if(f){
+    // group markers that share a joint so none hides another; the active one is drawn last
+    const order=f.map((_,i)=>i).sort((a,b)=>(a===on)-(b===on)),seen={};
+    f.forEach((c,i)=>{(seen[c.j]??=[]).push(i)});
+    o+=order.map(i=>{const c=f[i],q=p[c.j],col=c.ok?LIME:AMBER,act=i===on,g=seen[c.j],mid=front?(p.sL[0]+p.shoulder[0])/2:p.shoulder[0];
+      const dir=front?(q[0]<mid?-1:1):1,bx=q[0]+dir*(46+(g.indexOf(i))*30),by=q[1]+(front?8:(c.j==='elbow'?16:c.j==='wrist'?-24:4));
+      return`<g opacity="${act?1:.55}">${act?`<circle cx="${q[0]}" cy="${q[1]}" r="15" fill="none" stroke="${col}" stroke-width="3.5"/>`:''}<path d="${L([q[0]+dir*(act?16:7),q[1]],[bx-dir*12,by])}" stroke="${col}" stroke-width="2"/><circle cx="${bx}" cy="${by}" r="13" fill="${col}"/><text x="${bx}" y="${by+5}" text-anchor="middle" font-size="15" style="fill:#0D0F14;font-weight:750">${i+1}</text></g>`}).join('')
+  }
+  return{o,p}
+}
+function stage(t,on){
+  const c=sel(),{o,p}=figure(c.rig,t,{front:c.front,mirror:c.mirror,f:c.f,on});
+  const el=angle(p.shoulder,p.elbow,p.wrist),kn=angle(p.hip,p.knee,p.ankle),
+    lean=angle([p.elbow[0],p.elbow[1]-50],p.elbow,p.wrist),tilt=c.front?Math.round(Math.abs(Math.atan((p.shoulder[1]-p.sL[1])/(p.shoulder[0]-p.sL[0])))*180/Math.PI):0;
+  let bg='';
+  for(let x=20;x<420;x+=40)bg+=`M${x-20} -24V400`;for(let y=0;y<400;y+=40)bg+=`M-20 ${y}H400`;
+  const guide=c.rig==='line'?`<path d="M${c.mirror?152:208} -10V352" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-dasharray="4 7"/><text x="${c.mirror?160:216}" y="0" font-size="13" class="halo">Rim line</text>`
+    :c.rig==='drift'?`<path d="M145 366H215" stroke="#fff" stroke-width="5" stroke-linecap="round"/><text x="180" y="387" text-anchor="middle" font-size="13">Takeoff spot</text>`:'';
+  return`<path d="${bg}" stroke="#1E2430" stroke-width="1"/><path d="M-20 360H400" stroke="#475166" stroke-width="2"/>${guide}${o}<g font-size="14"><text x="-4" y="4" class="halo">${c.front?`Shoulder tilt ${tilt}°`:`Elbow ${el}°`}</text><text x="-4" y="24" class="halo">${c.front?(t<.5?'':`Forearm lean ${lean}°`):`Knee ${kn}°`}</text></g>`
+}
+
+/* -------------------------------------------------------------- diagrams */
+const phone=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-8" y="-17" width="16" height="34" rx="4" fill="${LIME}"/><circle cx="4" cy="-10" r="2.6" fill="#0D0F14"/></g>`;
+function topView(){
+  const c=sel(),court=S.sport==='ball',k=court?10:22,mid=(c.dist[0]+c.dist[1])/2;
+  let P,aim,sg=1,bg;
+  if(court){const s=SHOTS[S.shot];P=[s.p[0]*10,s.p[1]*10+14];aim=s.aim??Math.atan2(5.25-s.p[1],25-s.p[0])*180/Math.PI;sg=s.sg;
+    bg=`<g fill="none" stroke="#4A5569" stroke-width="2.5"><path d="M2 14H498V372M2 14V372"/><path d="M170 14V204H330V14"/><circle cx="250" cy="204" r="60"/><path d="M30 14V154A237.5 237.5 0 0 0 470 154V14"/><path d="M210 54V66.500a40 40 0 0 0 80 0V54"/></g><path d="M220 54H280" stroke="#fff" stroke-width="4"/><circle cx="250" cy="66.5" r="8" fill="none" stroke="#E8803A" stroke-width="4"/><path d="${L(P,[250,66.5])}" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 7"/>`;
+  }else{P=[150,84];aim=0;const lie=c.group==='press',R=SIDE[S.ex].gear;
+    let g='';for(let i=25;i<500;i+=50)g+=`M${i} 0V372`;for(let i=22;i<372;i+=50)g+=`M0 ${i}H500`;
+    bg=`<path d="${g}" stroke="#1F2530" stroke-width="2"/>`+(lie?'<rect x="96" y="70" width="120" height="28" rx="8" fill="#39424F"/>':R==='preacher'?'<rect x="168" y="62" width="26" height="44" rx="6" fill="#39424F"/>':R==='box'?'<rect x="86" y="62" width="44" height="44" rx="4" fill="#39424F"/>':R==='inclineSeat'?'<rect x="88" y="70" width="92" height="28" rx="8" fill="#39424F"/>':'')+`<path d="M206 84H262m-10-8 10 8-10 8" stroke="#fff" stroke-opacity=".65" stroke-width="2.5" fill="none"/><text x="272" y="89" font-size="16" class="halo">${lie?'Your feet':'You face this way'}</text>`}
+  const ca=(aim+sg*c.ang)*Math.PI/180,C=[P[0]+Math.cos(ca)*mid*k,P[1]+Math.sin(ca)*mid*k],back=Math.atan2(P[1]-C[1],P[0]-C[0]);
+  const w=.36,r=mid*k*1.12,e=s=>[C[0]+Math.cos(back+s*w)*r,C[1]+Math.sin(back+s*w)*r];
+  const ar=court?44:58,a0=aim*Math.PI/180,A=[P[0]+Math.cos(a0)*ar,P[1]+Math.sin(a0)*ar],B=[P[0]+Math.cos(ca)*ar,P[1]+Math.sin(ca)*ar];
+  const am=(a0+ca)/2,showA=c.ang>20&&c.ang<180,tight=court&&S.shot==='corner'&&showA,lx=C[0]>330&&court?-1:1,
+    mx=tight?C[0]-9:P[0]*.42+C[0]*.58,my=tight?C[1]+24:P[1]*.42+C[1]*.58; // in the corner there is no room beside the sight line, so the distance sits under the phone label
+  const horiz=Math.abs(Math.sin(back))<.5,side=tight?[-17,0]:showA?[-Math.sin(ca)*sg*17,Math.cos(ca)*sg*17]:[lx*14,0];
+  const body=`<g transform="translate(${P}) rotate(${aim})"><ellipse rx="${court?8:13}" ry="${court?17:28}" fill="#8390A6"/><circle cx="${court?2:3}" r="${court?8:13}" fill="#fff"/></g>`;
+  return`<svg viewBox="0 0 500 372" role="img" aria-label="Top-down view. Place the phone ${c.dist.join(' to ')} feet away, ${c.view}.">${bg}<path d="${L(C,e(-1),e(1))}Z" fill="${LIME}" fill-opacity=".13"/><path d="${L(P,C)}" stroke="${LIME}" stroke-width="3" stroke-dasharray="8 7"/>${showA?`<path d="M${A}A${ar} ${ar} 0 0 ${sg>0?1:0} ${B}" stroke="${AMBER}" stroke-width="3.5" fill="none"/><text x="${P[0]+Math.cos(am)*(ar+24)}" y="${P[1]+Math.sin(am)*(ar+24)+6}" text-anchor="middle" font-size="19" class="halo">${c.ang}°</text>`:''}${body}${phone(C[0],C[1],back*180/Math.PI)}<text x="${horiz?mx:mx+side[0]}" y="${horiz?my+32:my+side[1]+7}" text-anchor="${horiz?'middle':side[0]<0?'end':'start'}" font-size="20" class="halo">${c.dist[0]}–${c.dist[1]} ft</text><text x="${C[0]+lx*(horiz?0:26)}" y="${horiz?C[1]-30:C[1]+7}" text-anchor="${horiz?'middle':lx<0?'end':'start'}" font-size="17" class="halo">Phone</text></svg>`
+}
+function sideView(){
+  const c=sel(),k=26,g=318,mid=(c.dist[0]+c.dist[1])/2,x0=80,x1=x0+mid*k,lo=g-c.h[0]*k,hi=g-c.h[1]*k,y=(lo+hi)/2;
+  const s=6*k/246;
+  return`<svg viewBox="0 0 500 372" role="img" aria-label="Side view. Set the phone at ${c.ht.toLowerCase()}, about ${c.h.join(' to ')} feet off the floor.">
+  <path d="M0 ${g}H500" stroke="#4A5569" stroke-width="2.5"/><rect x="28" y="${hi}" width="${x1-28}" height="${lo-hi}" fill="${LIME}" fill-opacity=".13"/><path d="M28 ${hi}H${x1}M28 ${lo}H${x1}" stroke="${LIME}" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <g transform="translate(${x0-180*s} ${g-360*s}) scale(${s})">${figure('stand',0,{front:1,bare:1}).o}</g>
+  <path d="M${x1} ${y+16}V${g-34}M${x1} ${g-34}L${x1-20} ${g}M${x1} ${g-34}L${x1+20} ${g}M${x1} ${g-34}V${g}" stroke="#8390A6" stroke-width="4" stroke-linecap="round"/>
+  ${phone(x1,y,0)}
+  <path d="M${x0} ${g+22}H${x1}M${x0} ${g+15}v14M${x1} ${g+15}v14" stroke="#fff" stroke-width="2"/><text x="${(x0+x1)/2}" y="${g+29}" text-anchor="middle" font-size="20" class="halo">${c.dist[0]}–${c.dist[1]} ft</text>
+  <text x="${Math.min(x1,404)}" y="${Math.min(hi,y-17)-34}" text-anchor="middle" font-size="18" class="halo">${c.ht}</text><text x="${Math.min(x1,404)}" y="${Math.min(hi,y-17)-13}" text-anchor="middle" font-size="16" class="halo" style="fill:var(--mute)">${c.h[0]}–${c.h[1]} ft up</text></svg>`
+}
+
+/* ----------------------------------------------------------------- views */
+const view=$('#view'),NAMES=['Focus','Problem','Camera','Breakdown'];
+const top_=(h,p)=>`<h1 tabindex="-1">${h}</h1>${p?`<p class="lead">${p}</p>`:''}`;
+const VIEWS={
+ 1:()=>{
+  const court=`<path d="M0 0H600V340H0Z" fill="#1A1F29"/><circle cx="420" cy="420" r="250" fill="none" stroke="#2B3443" stroke-width="5"/><path d="M0 318H600V340H0Z" fill="#232A36"/><path d="M548 0V340" stroke="#39424F" stroke-width="12"/><path d="M497 44V126" stroke="#E6EAF1" stroke-width="7" stroke-linecap="round"/><path d="M497 112H548" stroke="#566075" stroke-width="7"/><path d="M436 114H494" stroke="#E8803A" stroke-width="6" stroke-linecap="round"/><path d="m440 118 10 44h30l10-44M452 118l10 44m16-44-10 44M444 134h44M448 149h36" stroke="#C9D1DE" stroke-width="2" fill="none"/><path d="M286 44Q392-30 464 100" stroke="${LIME}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/>`;
+  const gym=`<path d="M0 0H600V340H0Z" fill="#1A1F29"/><path d="M0 318H600V340H0Z" fill="#232A36"/><path d="M392 150V318M560 150V318" stroke="#39424F" stroke-width="10"/>${[190,250].map(y=>`<path d="M380 ${y}H572" stroke="#39424F" stroke-width="8"/>`+[410,464,518].map(x=>`<g fill="#475166"><rect x="${x-19}" y="${y-28}" width="13" height="24" rx="3"/><rect x="${x+7}" y="${y-28}" width="13" height="24" rx="3"/><rect x="${x-8}" y="${y-19}" width="17" height="6"/></g>`).join('')).join('')}`;
+  const card=(id,t,d,bg,f)=>`<button class="sport" data-sport="${id}"><span class="art"><svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bg}${f}</svg></span><span class="cap"><span><b>${t}</b><span class="mute">${d}</span></span><span class="go">${ICON.arrow}</span></span></button>`;
+  return`<div class="top"><div>${top_('What do you want to fix?','Tell us the problem. We’ll show you where to put your phone, what to change, and how to fit it to your body.')}</div><p class="badge">${ICON.chip}Hybrid AI: On-device angle tracking + smart cloud coaching</p></div>
+  <div class="two sports">${card('ball','Basketball Shooting','Misses, range and balance',court,`<g transform="translate(104 44) scale(.76)">${figure('shot',2,{}).o}</g>`)}${card('gym','Gym Lifting','Growth, strength and depth',gym,`<g transform="translate(28 5) scale(.87)">${figure('hammer',1.5,{}).o}</g>`)}</div>
+  <div class="soon"><h2>Coming in Phase 2</h2><ul aria-label="Phase 2 roadmap">
+  <li><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V2l8 3.500L6 9M3 16h7"/></svg>Golf</li><li><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="7"/><path d="M4.5 3.800Q8 9 4.5 14.200M13.5 3.800Q10 9 13.5 14.2"/></svg>Baseball</li><li><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 2.5 3 3-8 8.5-3.5-3.500ZM4.5 13l-2.5 2.5"/><circle cx="14.5" cy="14" r="1.8"/></svg>Cricket</li></ul></div>`},
+ 2:()=>{
+  const opt=(name,id,o,cur)=>`<label class="opt"><input type="radio" name="${name}" id="${name}-${id}" value="${id}" ${id===cur?'checked':''}><span><b>${o.n}</b>${o.d?`<span class="mute small">${o.d}</span>`:''}</span></label>`;
+  const set=(t,name,items,cur)=>`<fieldset><legend>${t}</legend><div class="opts">${items.map(([k,o])=>opt(name,k,o,cur)).join('')}</div></fieldset>`;
+  const b=S.sport==='ball';
+  return top_(b?'What’s going wrong with your shot?':'What isn’t working in the gym?')+`<div class="two" style="margin-top:26px;gap:26px 18px">${b?set('Shot type','shot',Object.entries(SHOTS),S.shot)+set('Miss pattern','miss',Object.entries(MISSES).map(([k,m])=>[k,{n:m.n,d:{side:'Off line, not off distance',short:'Front rim or airball',fade:'Drifting as you jump'}[k]}]),S.miss)
+   :set('Muscle or goal','goal',Object.entries(GOALS),S.goal)+set('Target area and exercise','ex',GOALS[S.goal].ex.map(k=>[k,{n:EX[k].n,d:EX[k].look[0].toUpperCase()+EX[k].look.slice(1)}]),S.ex)}</div>
+  <div class="card brief"><p>We’ll check <b>${sel().look}</b>.</p><button class="btn" data-go="3">Set up my camera ${ICON.arrow.replace('<svg','<svg width="20" style="width:20px"')}</button></div>`},
+ 3:()=>{const c=sel();
+  return top_('Put your phone here',c.title+'.')+`<dl class="specs"><div><dt>Distance</dt><dd>${c.dist[0]}–${c.dist[1]} ft</dd></div><div><dt>Height</dt><dd>${c.ht}</dd></div><div><dt>Angle</dt><dd>${c.view}</dd></div></dl>
+  <div class="two dia"><section class="card"><h2>From above</h2>${topView()}</section><section class="card"><h2>Phone height</h2>${sideView()}</section></div>
+  <div class="two" style="margin-top:18px"><section class="card"><h2>Before you record</h2><div class="check">${['Light is in front of you, not behind','Your full body stays in frame, head to feet'+(S.sport==='ball'?', with room to jump':''),S.sport==='ball'?'Phone is vertical and locked level':c.group==='press'?'Phone is horizontal and locked level':'Phone is vertical and locked level',S.sport==='ball'?'Record 5 or 6 shots in one clip':'Record one working set of 5 or more reps'].map((t,i)=>`<label><input type="checkbox" id="ck${i}">${t}</label>`).join('')}</div></section>
+  <section class="card" id="up"></section></div>`},
+ 4:()=>{const c=sel(),flip=S.sport==='gym'&&c.ang===45;
+  return top_('Your form breakdown',c.title+'.')+`<div class="diag" style="margin-top:24px"><section class="card stage" aria-label="Key-frame skeleton overlay"><svg id="stage" viewBox="-20 -24 400 424" role="img" aria-label="Skeleton overlay of your movement with numbered checkpoints"></svg><div class="play"><button id="play" aria-label="Play movement">${ICON.play}</button><div class="track"><input type="range" id="scrub" min="0" max="2" step="0.01" value="0" aria-label="Scrub through key frames"><div class="ticks">${c.f.map(f=>`<span>${f.n}</span>`).join('')}</div></div></div></section>
+  <section class="card"><h2>What we saw</h2><ol class="saw">${c.f.map((f,i)=>`<li><button data-f="${i}" class="${f.ok?'ok':''}"><i>${i+1}</i><span><span class="h"><b>${f.t}</b><em>${f.ok?'Keep':'Work on'}</em></span><p>${f.o}</p></span></button></li>`).join('')}</ol><p class="note">General training feedback, not medical advice. ${clip?'Your clip stayed on this device. This demo shows a sample result, not a reading of your video.':'Sample result from the demo clip.'}${flip?' The figure is turned to a side view.':''}</p></section></div>
+  <div class="plan"><section class="card" id="plan"></section><section class="card chat"><h2>Push back / adjust to my body</h2><div class="log" id="log" role="log" aria-live="polite" tabindex="0" aria-label="Coaching chat"></div><div class="chips" id="chips"></div><form id="f"><input id="say" autocomplete="off" maxlength="300" placeholder="Tell us what doesn’t fit you" aria-label="Your constraint"><button class="btn" aria-label="Send">${ICON.arrow.replace('<svg','<svg style="width:20px"')}</button></form></section></div>
+  <div class="bar"><button class="btn alt" data-go="2">Fix something else</button><button class="btn alt" data-tab="progress">See my progress</button></div>`}
+};
+function render(dir=0,focus=true){
+  cancelAnimationFrame(raf);run++;busy=false;
+  $$('nav button').forEach(b=>b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#pro').textContent=S.pro?'Pro demo on':'$10.99/mo Pro';
+  if(S.tab==='progress'){view.innerHTML=`<div class="enter" style="--dx:0px">${progress()}</div>`;drawChart()}
+  else{
+    view.innerHTML=`<ol class="steps" aria-label="Steps">${NAMES.map((n,i)=>`<li><button data-go="${i+1}" class="${i+1<S.step?'done':''}" ${i+1===S.step?'aria-current="step"':''} ${i+1>S.max?'disabled':''}>${n}</button></li>`).join('')}</ol><div class="enter" style="--dx:${dir*28}px">${VIEWS[S.step]()}</div>`;
+    if(S.step===3)uploader();
+    if(S.step===4)startBreakdown();
+  }
+  if(focus){scrollTo(0,0);$('h1',view)?.focus({preventScroll:true})}
+}
+function go(n){const d=Math.sign(n-S.step);S.step=n;S.max=Math.max(S.max,n);S.tab='coach';render(d)}
+const fresh=()=>{S.adapt=[];S.held=[];S.paused=false;S.log=[];S.max=Math.min(S.max,Math.max(2,S.step))};
+
+/* ---------------------------------------------------------------- upload */
+function uploader(err){
+  const u=$('#up');
+  u.innerHTML=clip?`<h2 style="margin-bottom:12px">Your clip</h2><video controls muted playsinline></video><p class="note" style="margin:10px 0 14px"></p><button class="btn full" id="demo">Show sample breakdown</button><button class="link" id="rm" style="margin-top:4px">Choose a different clip</button>`
+   :`<label class="drop" id="drop"><input type="file" id="file" accept="video/*">${ICON.up}<b>Upload clip</b><span class="mute small">${err||'Drop a video here or tap to choose one'}</span></label><p class="or">or</p><button class="btn full" id="demo">${ICON.play.replace('<svg','<svg style="width:16px"')} Run sample demo clip</button>`;
+  if(clip){$('video',u).src=clip.url;$('.note',u).textContent=clip.name+' stays on this device. The demo doesn’t analyze it.'}
+}
+function take(f){if(!f)return;if(!f.type.startsWith('video/'))return uploader('That isn’t a video. Try an MP4 or MOV file.');clip={name:f.name,url:URL.createObjectURL(f)};uploader()}
+function dropClip(){if(clip)URL.revokeObjectURL(clip.url);clip=null}
+function analyse(){
+  fresh();const c=sel(),me=++run,t0=performance.now(),T=calm?600:2600;
+  $('.enter',view).innerHTML=`<div class="scan" role="status"><svg viewBox="-20 -24 400 424" aria-hidden="true"></svg><h1 style="font-size:32px" tabindex="-1">Reading your movement</h1><ul>${['Tracking joints on this device','Measuring angles at key frames','Matching drills to your problem'].map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  scrollTo(0,0);const svg=$('.scan svg'),li=$$('.scan li');
+  const tick=n=>{if(me!==run)return;const k=(n-t0)/T;if(k>=1)return go(4);li.forEach((e,i)=>e.classList.toggle('on',k>i*.3));
+    svg.innerHTML=figure(c.rig,calm?1:1-Math.cos(k*Math.PI*2),c).o.replace(/<g opacity=[\s\S]*$/,'')+(calm?'':`<path d="M-20 ${360*Math.abs(1-(k*3)%2)}H400" stroke="${LIME}" stroke-width="2" opacity=".7"/>`);raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick)
+}
+
+/* ------------------------------------------------------------- breakdown */
+let playing=false,T=0;
+function show(t){T=t;const on=Math.round(t);$('#stage').innerHTML=stage(t,on);$('#scrub').value=t;$$('.ticks span').forEach((e,i)=>e.classList.toggle('on',i===on));$$('.saw button').forEach((e,i)=>e.classList.toggle('on',i===on))}
+function setPlay(p){playing=p;const b=$('#play');if(b){b.innerHTML=p?ICON.pause:ICON.play;b.setAttribute('aria-label',p?'Pause movement':'Play movement')}}
+function glide(to,ms,then){cancelAnimationFrame(raf);const a=T,t0=performance.now();if(calm){show(to);return then?.()}
+  const f=n=>{const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-((2-2*k)**2)/2;show(mix(a,to,e));k<1?raf=requestAnimationFrame(f):then?.()};raf=requestAnimationFrame(f)}
+function playAll(){if(T>1.98)show(0);setPlay(true);const me=run,next=()=>{if(!playing||me!==run)return;const to=Math.floor(T+.01)+1;if(to>2)return setPlay(false);glide(to,900,()=>{const c=run;setTimeout(()=>c===run&&playing&&next(),500)})};next()}
+function startBreakdown(){
+  T=0;setPlay(false);show(Math.max(0,sel().f.findIndex(f=>!f.ok)));drawPlan();chips();
+  if(!S.log.length)S.log.push({k:'bot',t:['This plan is a starting point. If a cue doesn’t suit your body, tell me and I’ll change it.']});
+  S.log.forEach(addMsg)
+}
+function drawPlan(hot=[]){
+  const{d,cues,base}=plan(),el=$('#plan');el.classList.toggle('paused',S.paused);
+  el.innerHTML=`<div class="hd"><h2>Do more of this</h2>${S.adapt.length?'<button class="link" id="reset">Reset plan</button>':''}</div>
+  <div class="hold"><h3>Drills are paused</h3><p class="small" style="margin-top:4px">You told us something hurts. Come back to these once you’re pain-free and cleared to train.</p></div>
+  <div class="cue ${hot.length?'new':''}">${cues.length?cues.map(c=>`<p><small>Adjusted for ${c.l}</small>${c.cue}</p>`).join(''):`<p><small>Your main cue</small>${base}</p>`}</div>
+  <ol class="drills" ${S.paused?'aria-disabled="true"':''}>${d.map((x,i)=>`<li class="${hot.includes(i)?'new':''}">${x.tag?`<span class="tag">Adjusted for ${x.tag}</span>`:''}<div class="h"><h3>${x.n}</h3><span class="dose">${x.s} × ${x.r}</span></div><p>${x.w}</p></li>`).join('')}</ol>`
+}
+function chips(){
+  const g=sel().group,list=S.paused?['I’m pain-free now and cleared to train.']:g==='shot'?['My right shoulder is tight (cleared to play) — I can’t raise my elbow that high.','My wrist hurts right now when I shoot.','I’m shorter and shoot from a lower set point.']
+   :['My right shoulder is tight (cleared to train) — I can’t move it through the full range.','My wrist hurts right now when I lift.',g==='squat'?'My thighs are long, so I always lean forward.':'My arms are long, so every rep travels further.'];
+  $('#chips').innerHTML=list.map(t=>`<button data-say>${t}</button>`).join('')
+}
+function addMsg(m){
+  const e=document.createElement('div');e.className='msg'+(m.k==='me'?' me':m.k==='stop'?' stop':'');
+  if(m.k==='stop')e.innerHTML=`<h3>${ICON.stop}Safety pause</h3>`;
+  m.t.forEach((t,i)=>{const p=document.createElement('p');p.textContent=t;if(m.k==='stop'&&i===m.t.length-1)p.className='do';e.append(p)});
+  if(m.swap){const s=document.createElement('div');s.className='swap';s.innerHTML=m.swap+'<br><button class="link" id="see" data-see>See updated plan</button>';e.append(s)}
+  const l=$('#log');l.append(e);l.scrollTop=m.k==='stop'?e.offsetTop-l.offsetTop:l.scrollHeight
+}
+
+/* ------------------------------------------- mocked constraint-aware coach */
+function read(raw){
+  const s=raw.toLowerCase().replace(/[’`]/g,"'"),g=sel().group;
+  // Remove clear denials of pain first ("no pain", "doesn't hurt"), but keep "doesn't hurt until…" and "not without pain".
+  const x=s.replace(/\b(pain|injury)[- ]free\b/g,'').replace(/(?<!(not|n't|never)\b.{0,25})\b(no|without|zero|not in)( any| more| real)? (pain|injury|injuries)\b/g,'')
+   .replace(/\b(does ?n'?t|do ?n'?t|is ?n'?t|not|no longer|never)( really| actually| even)? (hurt|hurts|hurting|painful|injured|sore)\b(?!.{0,12}\b(until|unless|except)\b)/g,'');
+  if(/chest pain|chest (hurts|tight)|faint|pass(ed|ing) out|can'?t breathe|short(ness)? of breath|dizz/.test(x))return'urgent';
+  if(/hurt|pain|\bach(e|es|ing|y)\b|\bsore|injur|sharp|stabb|burning|swoll|swelling|numb|tingl|sprain|strain|\btore\b|\btorn\b|fractur|broke|disloc|popped|surgery|concuss|tendin|tendon/.test(x))return'pain';
+  // "Not cleared", "isn't pain-free" and similar always pause, and can never lift a pause.
+  if(/(\bnot|n't|\bnever|\bwithout being)\b.{0,18}\b(cleared|pain[- ]free)/.test(s))return'pain';
+  if(S.paused&&/\bcleared\b|pain[- ]free|\bno (more )?pain\b|(does|do)n'?t hurt|no longer hurts?/.test(s)&&!/\b(until|unless|except|if|when will|almost|nearly)\b/.test(s))return'resume';
+  if(/\b\d+ ?min|no time|short on time|less time|not much time|busy/.test(s))return'time';
+  if(/\bno (hoop|gym|court|rack|bench|weights?|dumbbells?|barbell|equipment)|at home|only have|don'?t have (a|any|access)|without a (hoop|rack|bench)/.test(s))return'equip';
+  if(/set point|\bshorter\b|\bi'?m (a bit |a little |kind of |pretty |really |quite )?(short|small)\b|\bi am (short|small)|short arms/.test(s))return'small';
+  if(/\btall|long(er)? (arm|leg|thigh|femur|limb|torso)|wingspan|\b(arms|legs|thighs|femurs) are (really |pretty |very )?long/.test(s))return'long';
+  if(/ankle|knee|\bhips?\b|hamstring|calf|calves|lower back|\bquad/.test(s))return'lower';
+  if(/shoulder|elbow|overhead|raise|\barm\b|wrist|upper back|\blats?\b/.test(s))return'shoulder';
+  if(/beginner|new to|just start|tired|fatigue|too hard|too heavy|weak|exhaust/.test(s))return'easy';
+  return''
+}
+function apply(k){
+  const g=sel().group,a=ADAPT[g][k]||GENERAL[k],old=plan().d;
+  S.adapt=S.adapt.filter(x=>x!==k).concat(k);const now=plan().d,hot=now.map((d,i)=>d.n!==old[i].n||d.s!==old[i].s?i:-1).filter(i=>i>=0);
+  drawPlan(hot.length?hot:[-1]);
+  return{a,swap:a.d?`${old[a.i].n!==a.d.n?`<s>${old[a.i].n}</s><br>`:''}<b>${a.d.n}</b>, ${now[a.i].s} × ${a.d.r}`:a.sets?'<b>All drills set to 2 sets</b>':'<b>Main cue updated</b>'}
+}
+function answer(raw){
+  const k=read(raw),out=[];
+  if(k==='pain'||k==='urgent'){
+    S.paused=true;drawPlan();
+    return[{k:'stop',t:k==='urgent'?['Stop training now. Chest pain or tightness, fainting, dizziness and trouble breathing are not form problems, and this app can’t assess them.','If it is severe, sudden or not going away, call your local emergency number now. Otherwise contact a healthcare provider before you train again.']
+      :['Because you’re describing pain or an injury, I won’t suggest a workaround. Changing your mechanics around it could put more stress on the area.','Pause full-volume training for now, and check in with a coach, athletic trainer or healthcare provider before you go back to these drills.']}]}
+  if(k==='resume'){
+    S.paused=false;const h=S.held.splice(0);drawPlan();
+    out.push({k:'bot',t:['Good to hear. Your drills are back. Start at about half the usual volume, and stop if the pain returns.']});
+    for(const x of h){const r=apply(x);out.push({k:'bot',t:['Here’s the change you asked for earlier. '+r.a.say],swap:r.swap})}
+    return out}
+  if(S.paused){if(k&&!S.held.includes(k))S.held.push(k);
+    return[{k:'bot',t:[k?'I’ve saved that and will apply it when you’re back. While something hurts, I’m keeping your drills paused.':'Your drills are still paused. Tell me when you’re pain-free and cleared to train.']}]}
+  if(!k)return[{k:'bot',t:['I’m not sure how that changes your plan, so I’ve left it alone. Is it about how far you can move, your build, your equipment or your time?','If anything hurts, say so and I’ll pause the drills.']}];
+  const r=apply(k),t=[r.a.say];
+  if((k==='shoulder'||k==='lower')&&!/clear/i.test(raw))t.push('I’m treating this as stiffness, not pain. If it hurts, stop and tell me.');
+  return[{k:'bot',t,swap:r.swap}]
+}
+function send(raw){
+  raw=raw.trim();if(!raw||busy)return;busy=true;const me=run,m={k:'me',t:[raw]};S.log.push(m);addMsg(m);
+  const d=document.createElement('div');d.className='msg dots';d.innerHTML='<i></i><i></i><i></i>';d.setAttribute('aria-label','Coach is typing');$('#log').append(d);$('#log').scrollTop=1e6;
+  // Work out the reply only when it lands, so leaving the screen mid-reply can't half-apply it.
+  setTimeout(()=>{if(me!==run){return}d.remove();const r=answer(raw);S.log.push(...r);r.forEach(addMsg);chips();busy=false},calm?150:850)
+}
+
+/* -------------------------------------------------------------- progress */
+const DATA={ball:[52,55,51,58,61,59,64,63,68,70,69,74],gym:[60,58,63,62,66,69,67,71,72,70,76,79]};
+const DAY=['Mon','Wed','Sat'],when=i=>`Week ${Math.floor(i/3)+1}, ${DAY[i%3]}`;
+const NOTES={ball:['Corner 3s: cleaner elbow line','Free throws: steadier landing','Corner 3s: switched to low-set leg-drive shots'],gym:['Hammer curls: less swing at the top','Back squats: closer to parallel','Hammer curls: slower lowering']};
+function progress(){const d=DATA[S.chart],n=d.length,avg=a=>a.reduce((x,y)=>x+y,0)/a.length,gain=Math.round(avg(d.slice(-3))-avg(d.slice(0,3)));
+  return`<div class="top"><div>${top_('Your form is getting steadier',`Average score in week 4 is ${gain} points above week 1.`)}</div><div class="seg" role="group" aria-label="Sport">${[['ball','Basketball'],['gym','Gym']].map(([k,t])=>`<button data-chart="${k}" aria-pressed="${S.chart===k}">${t}</button>`).join('')}</div></div>
+  <section class="card"><dl class="stats"><div class="big"><dt>Latest consistency score</dt><dd>${d[n-1]}</dd></div><div><dt>Best</dt><dd>${Math.max(...d)}</dd></div><div><dt>Sessions</dt><dd>${n} in 4 weeks</dd></div></dl>
+  <div class="plot" id="plot"><svg id="chart" tabindex="0" role="img" aria-label="Line chart of consistency score over 4 weeks, from ${d[0]} to ${d[n-1]}. Use arrow keys to read each session."></svg><div class="tip" hidden></div></div>
+  <p class="note" style="margin-top:10px">Score out of 100: the share of reps that stayed inside your target range. Sample data.</p>
+  <details><summary>Show as table</summary><table><thead><tr><th>Session</th><th>Score</th></tr></thead><tbody>${d.map((v,i)=>`<tr><td>${when(i)}</td><td>${v}</td></tr>`).join('')}</tbody></table></details></section>
+  <section class="card" style="margin-top:18px"><h2>Recent sessions</h2><ul class="log2">${[0,1,2].map(i=>`<li><span>${NOTES[S.chart][2-i]}<br><span class="mute small">${when(n-1-i)}</span></span><b>${d[n-1-i]}</b></li>`).join('')}</ul></section>`}
+let hov=-1;
+function drawChart(){
+  const s=$('#chart');if(!s)return;const w=s.clientWidth,h=w<560?230:290,l=34,r=22,t=54,b=30,d=DATA[S.chart];if(!w)return;
+  const X=i=>l+(w-l-r)*i/(d.length-1),Y=v=>t+(h-t-b)*(1-(v-40)/50);s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const pts=d.map((v,i)=>[X(i),Y(v)]),e=pts.at(-1);
+  s.innerHTML=[40,50,60,70,80,90].filter(v=>w>560||v%20===0).map(v=>`<path d="M${l} ${Y(v)}H${w-r}" stroke="#2B3240"/><text x="0" y="${Y(v)+5}" font-size="13" style="fill:var(--mute);font-weight:500">${v}</text>`).join('')
+   +[0,1,2,3].map(i=>`<text x="${X(i*3+1)}" y="${h-6}" text-anchor="middle" font-size="13" style="fill:var(--mute);font-weight:500">Week ${i+1}</text>`).join('')
+   +`<path d="${L(...pts)}L${e[0]} ${Y(40)}L${l} ${Y(40)}Z" fill="${LIME}" fill-opacity=".1"/>`+limb(L(...pts),2.5,LIME)
+   +(hov>=0?`<path d="M${X(hov)} ${t}V${Y(40)}" stroke="#8390A6"/><circle cx="${pts[hov][0]}" cy="${pts[hov][1]}" r="6" fill="${LIME}" stroke="#161A22" stroke-width="2"/>`:`<circle cx="${e[0]}" cy="${e[1]}" r="6" fill="${LIME}" stroke="#161A22" stroke-width="2"/><text x="${e[0]}" y="${e[1]-14}" text-anchor="middle" font-size="16">${d.at(-1)}</text>`);
+  const tip=$('.tip');tip.hidden=hov<0;if(hov>=0){tip.innerHTML=`<b>${d[hov]}</b>${when(hov)}`;tip.style.left=Math.max(62,Math.min(w-62,X(hov)))+'px'}
+}
+addEventListener('resize',drawChart);
+
+/* ---------------------------------------------------------------- events */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab){S.tab=d.tab;hov=-1;render()}
+  else if(b.id==='home'){dropClip();S.step=1;S.max=1;S.tab='coach';fresh();render(-1)}
+  else if(d.sport){if(d.sport!==S.sport||S.max===1){S.sport=d.sport;S.max=1;fresh();dropClip()}go(2)}
+  else if(d.go)go(+d.go);
+  else if(b.id==='demo')analyse();
+  else if(b.id==='rm'){dropClip();uploader()}
+  else if(b.id==='play'){if(playing){setPlay(false);cancelAnimationFrame(raf)}else playAll()}
+  else if(d.f){setPlay(false);glide(+d.f,450)}
+  else if('say'in d)send(b.textContent);
+  else if('see'in d)$('#plan').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
+  else if(b.id==='reset'){S.adapt=[];drawPlan([-1]);const m={k:'bot',t:['Your plan is back to the original.']};S.log.push(m);addMsg(m)}
+  else if(d.chart){S.chart=d.chart;hov=-1;render(0,false);$(`[data-chart=${d.chart}]`).focus()}
+  else if(b.id==='pro')$('#pricing').showModal();
+  else if(b.id==='close')$('#pricing').close();
+  else if(b.id==='stay'||b.id==='buy'){S.pro=b.id==='buy';$('#pro').textContent=S.pro?'Pro demo on':'$10.99/mo Pro';$('#pricing').close()}
+});
+$('#pricing').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+view.addEventListener('change',e=>{const t=e.target;
+  if(t.type==='radio'){S[t.name]=t.value;if(t.name==='goal')S.ex=GOALS[t.value].ex[0];fresh();S.max=2;dropClip();const id=t.id;$('.enter',view).innerHTML=VIEWS[2]();$$('.steps button').forEach((b,i)=>b.disabled=i>1);$('#'+id).focus({preventScroll:true})}
+  else if(t.id==='file')take(t.files[0])});
+view.addEventListener('input',e=>{if(e.target.id==='scrub'){setPlay(false);cancelAnimationFrame(raf);show(+e.target.value)}});
+view.addEventListener('submit',e=>{e.preventDefault();const i=$('#say');if(busy)return;send(i.value);i.value=''});
+for(const n of['dragover','dragleave','drop'])document.addEventListener(n,e=>{e.preventDefault();const z=$('#drop');if(!z)return;const inside=z.contains(e.target);z.classList.toggle('over',n==='dragover'&&inside);if(n==='drop'&&inside)take(e.dataTransfer.files[0])});
+view.addEventListener('pointermove',e=>{const s=$('#chart');if(!s||!e.target.closest('#plot'))return;const r=s.getBoundingClientRect();hov=Math.max(0,Math.min(11,Math.round((e.clientX-r.left-34)/(r.width-56)*11)));drawChart()});
+view.addEventListener('pointerout',e=>{if(e.target.closest('#plot')&&!e.relatedTarget?.closest?.('#plot')){hov=-1;drawChart()}});
+view.addEventListener('keydown',e=>{if(e.target.id!=='chart'||!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();hov=hov<0?11:Math.max(0,Math.min(11,hov+(e.key==='ArrowRight'?1:-1)));drawChart()});
+$$('[data-ticks]').forEach(u=>u.innerHTML=u.dataset.ticks.split('|').map(t=>`<li>${ICON.tick}${t}</li>`).join(''));
+
+/* keep the viewer's place when a hosted copy of the page is updated */
+window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
+const start=d=>{for(const k in S)if(d&&k in d)S[k]=d[k];render(0,false)};
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
