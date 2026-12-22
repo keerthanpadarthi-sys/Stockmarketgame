@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>DialedForm coaching prototype</title>
-<meta name="claude:search" content="Interactive prototype of DialedForm, a sports and gym form coaching app. Pick basketball shooting or gym lifting, describe the problem, get a phone placement diagram, then see a simulated form breakdown with drills and a chat that adapts them to your body. Dark charcoal interface with a lime accent. A pitch demo and app mock-up.">
+<meta name="claude:search" content="Interactive prototype of DialedForm, a sports and gym form coaching app. Pick basketball, gym, golf, football, baseball, tennis or soccer, choose or type any exercise or skill, describe the problem, get a phone placement diagram, then see a simulated form breakdown with drills and a chat that adapts them to your body. Dark charcoal interface with a lime accent. A pitch demo and app mock-up.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0D0F14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -83,7 +83,17 @@ footer .wrap{padding-block:18px}
 .soon li{display:flex;align-items:center;gap:8px;border:1px dashed #3A4354;color:var(--mute);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:550}
 .soon ul{display:flex;flex-wrap:wrap;gap:8px}.soon li svg{width:18px}
 
+/* more sports */
+.more{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:18px}
+.mini{border-radius:20px;display:flex;flex-direction:column}.mini .art{background:#1A1F29;overflow:hidden;width:100%}.mini svg{overflow:visible}.mini .cap{padding:12px 14px 16px}.mini b{font-size:19px}
+@media(max-width:900px){.more{grid-template-columns:repeat(6,minmax(0,1fr))}.mini{grid-column:span 2}.mini:nth-child(n+4){grid-column:span 3}.mini:nth-child(n+4) svg{height:190px}}
+@media(max-width:560px){.more{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mini,.mini:nth-child(n+4){grid-column:auto}.mini:last-child{grid-column:span 2}.sport.mini .art{height:auto;display:block}.mini:last-child svg{height:170px}.mini:nth-child(4) svg{height:auto}}
+
 /* intake */
+.find,.pick select{width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1.5px solid #475166;background:var(--card);color:var(--ink);font:inherit;margin-bottom:10px}
+.find::placeholder{color:#8590A4}.opts .find{margin:0}
+.pick{display:block;font-weight:600}.pick select{margin:8px 0 6px}
+.btn:disabled{background:var(--up);color:#8590A4;cursor:not-allowed}
 legend{font-size:19px;font-weight:700;margin-bottom:12px;padding:0}
 .opts{display:grid;gap:10px}
 .opt{position:relative;display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;border-radius:16px;background:var(--card);border:2px solid var(--card);cursor:pointer;transition:border-color .2s,background .2s}
@@ -196,8 +206,8 @@ form .btn{min-height:50px;padding:0 18px}
 .stats{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;margin-bottom:18px}
 .stats dt{color:var(--mute);font-size:14px}.stats dd{font-size:26px;font-weight:720;line-height:1.1;font-stretch:108%}
 .stats .big dd{font-size:60px;letter-spacing:-.03em}
-.seg{display:inline-flex;background:var(--card);border-radius:14px;padding:4px}
-.seg button{min-height:44px;padding:0 16px;border-radius:11px;color:var(--mute);font-weight:600}
+.seg{display:flex;max-width:100%;overflow-x:auto;background:var(--card);border-radius:14px;padding:4px}
+.seg button{flex:none;min-height:44px;padding:0 16px;border-radius:11px;color:var(--mute);font-weight:600}
 .seg [aria-pressed=true]{background:var(--up);color:var(--ink)}
 .plot{position:relative;touch-action:pan-y}
 .tip{position:absolute;top:0;pointer-events:none;background:var(--up);border:1px solid #3A4354;border-radius:10px;padding:7px 11px;font-size:14px;white-space:nowrap;transform:translateX(-50%)}
@@ -303,6 +313,9 @@ const SHOTS={
     drill:{n:'Corner catch, set, shoot',s:4,r:'6 shots each corner',w:'Rehearses the fix from the exact spot where you miss.'}},
   free:{n:'Free Throw',d:'Same shot, same spot, every time',p:[25,19],aim:-90,sg:1,dist:[10,12],side:'With no defender to blame, a repeat miss here points to setup rather than timing.',short:'There is no run-up at the line, so your legs have to start the shot.',fade:'At the line there is no momentum to explain it, so the lean starts in your stance.',
     drill:{n:'Two-shot free-throw sets',s:5,r:'2 shots, then walk away',w:'Matches game rhythm, so you practice resetting the same stance.'}},
+  wing:{n:'Wing 3-Pointer',p:[41.8,22],aim:null,sg:-1,near:1,dist:[10,12],side:'From the wing, the backboard angle is less forgiving when your line is off.',short:'From three-point range, that gap shows up as front rim.',fade:'Catching on the move at the wing often carries you sideways.',drill:{n:'Wing catch and shoot',s:4,r:'6 shots each side',w:'Rehearses the fix from the exact spot where you miss.'}},
+  top:{n:'Top-of-the-Key 3-Pointer',p:[25,29],aim:-90,sg:1,near:1,dist:[10,12],side:'From straight on, you have to be well off line to hit the side.',short:'From three-point range, that gap shows up as front rim.',fade:'Straight-on shots should have no sideways drift, so the lean starts in your stance.',drill:{n:'Top-of-the-key spot shots',s:4,r:'6 shots',w:'Straight-on reps make left and right misses easy to read.'}},
+  bank:{n:'Bank Shot',p:[34,12],aim:null,sg:-1,dist:[10,12],side:'You are aiming at the glass, but the shot starts outside the square.',short:'A soft bank dies before it reaches the rim.',fade:'Drifting changes your angle to the glass from one shot to the next.',drill:{n:'Bank shots from both blocks',s:4,r:'6 shots each side',w:'Teaches you where to aim on the glass.'}},
   pull:{n:'Pull-Up Midrange',d:'Off the dribble, on balance',p:[34,18],aim:null,sg:1,dist:[12,15],side:'Off the dribble, your last step often lands turned.',short:'Off the dribble, you rise before your hips are under you.',fade:'You are still carrying sideways speed from your last dribble.',
     drill:{n:'One-dribble stop and rise',s:4,r:'5 each direction',w:'Teaches you to kill your momentum before the ball goes up.'}}
 };
@@ -315,15 +328,14 @@ const MISSES={
     f:[['Dip','knee','Shallow leg load',0,s=>'Your knees bend less on short misses than on makes, so your arms do the extra work. '+s.short],['Set','elbow','Ball pauses at the set point',0,()=>'The ball stops at your forehead for a beat. By the time you release, your leg drive is already spent.'],['Release','wrist','Strong wrist snap',1,()=>'Your wrist finishes fully and the ball leaves with clean backspin. Keep this part as it is.']],
     cue:'Sit a little deeper, then let the ball and your legs rise together with no stop at the top.',
     drills:[{n:'Dip-and-go one-motion shots',s:3,r:'8 reps from 8 ft',w:'Links leg drive to release so power is not lost in a pause.'},{n:'Step-back range ladder',s:3,r:'3 makes at each of 4 spots',w:'Adds distance only while your legs, not your arms, are supplying it.'}]},
+  long:{n:'Consistently long',t:'going long',look:'shot arc, leg drive and release timing',rig:'shot',ang:90,view:{},h:[3,4.5],ht:'Hip-to-chest height',
+    f:[['Dip','knee','Good leg load',1,()=>'You bend enough to power the shot. Keep it.'],['Set','elbow','Ball drifts forward early',0,()=>'The ball moves toward the rim before it goes up, so your push is more out than up.'],['Release','wrist','Flat release',0,()=>'Your arm finishes low, which sends the ball on a flat line to the back rim.']],
+    cue:'Finish with your hand high, as if you are reaching into the rim from above.',
+    drills:[{n:'High-arc form shots',s:3,r:'10 makes from 6 ft',w:'Teaches you to trade forward push for height.'},{n:'Shoot-over-the-stick shots',s:3,r:'8 reps',w:'A partner’s raised arm or a pole gives you a height to clear.'}]},
   fade:{n:'Fading left/right',t:'fading left or right',look:'takeoff balance, hip drift and landing spot',rig:'drift',ang:180,view:{corner:'Front view, just off the shot line',free:'Directly behind you',pull:'Directly behind you'},h:[4,5],ht:'Chest height',
     f:[['Dip','ankle','Weight loads one foot',0,s=>'You sink into one side before you jump. '+s.fade],['Rise','hip','Hips slide on the way up',0,()=>'Your hips leave the middle of your stance early, and your shoulders tilt to make up for it.'],['Land','ankle','Landing off your takeoff spot',0,()=>'You land about a shoe-width to the side of where you jumped, on most of the reps in this clip.']],
     cue:'Push the floor evenly with both feet and land where you took off.',
     drills:[{n:'Stick-the-landing shots',s:3,r:'8 reps, hold 2 seconds',w:'Holding the landing tells you at once whether you jumped straight.'},{n:'Tape-box jump shots',s:3,r:'8 reps',w:'A taped box gives your feet a clear target to land in.'}]}
-};
-const GOALS={
-  biceps:{n:'Biceps not growing',d:'Training them, not seeing change',ex:['hammer','incline','preacher']},
-  chest:{n:'Weak chest press',d:'Stalled or uneven pressing',ex:['bench','inclinePress','close']},
-  squat:{n:'Squat depth',d:'Stopping high or tipping forward',ex:['squat','goblet','box']}
 };
 const EX={
   hammer:{n:'Brachialis — Hammer Curls',s:'hammer curls',g:'curl',look:'elbow drift, swing and how you lower the weight',ang:90,view:'Strict 90° side profile',dist:[6,8],h:[3,5],ht:'Hip-to-shoulder height',
@@ -364,6 +376,234 @@ const EX={
     drills:[{n:'Soft-touch box squats',s:4,r:'5 reps',w:'A light touch keeps your hips working through the bottom.'},{n:'Step-down box ladder',s:3,r:'5 reps, lower box each set',w:'Earns depth a few inches at a time.'},{n:'Dumbbell Romanian deadlift',s:3,r:'8–10 reps',w:'Strengthens the hips that control your descent.'}]}
 };
 
+/* ------------------------------------------------- multi-sport movement library */
+// Free rig: angles in degrees (0 = up, 90 = right, 180 = down), rooted at the hip and set on the floor automatically.
+// t torso · a near arm · b far arm · l near leg · m far leg (each [upper, lower]) · q implement angle · h lift · o ball position
+const FREE={
+  golf:{x:175,two:1,prop:'club',ball:'golf',f:[{t:3,a:[178,180],l:[164,176],m:[196,184],q:177,o:[182,347]},{t:-7,a:[288,312],l:[158,184],m:[193,186],q:438,o:[182,347]},{t:-5,a:[170,174],l:[170,180],m:[200,172],q:172,o:[190,347],dx:9}]},
+  chip:{x:175,two:1,prop:'club',ball:'golf',f:[{t:4,a:[176,178],l:[168,178],m:[190,184],q:180,o:[180,347]},{t:3,a:[222,228],l:[168,178],m:[190,184],q:262,o:[180,347]},{t:3,a:[146,142],l:[170,178],m:[192,180],q:148,o:[300,250],dx:4}]},
+  putt:{x:175,two:1,prop:'putter',ball:'golf',f:[{t:4,a:[190,164],l:[168,178],m:[192,182],q:180,o:[184,347]},{t:4,a:[204,180],l:[168,178],m:[192,182],q:199,o:[184,347]},{t:4,a:[172,148],l:[168,178],m:[192,182],q:160,o:[296,347]}]},
+  bat:{x:165,two:1,prop:'bat',ball:'base',f:[{t:-6,a:[236,330],l:[158,186],m:[196,188],q:338,o:[392,190]},{t:-3,a:[128,100],l:[146,172],m:[204,206],q:92,o:[322,192],dx:8},{t:-8,a:[62,-10],l:[150,170],m:[204,214],q:-70,o:[400,40],dx:10}]},
+  forehand:{x:155,prop:'racket',ball:'tennis',f:[{t:-2,a:[246,268],b:[112,86],l:[152,186],m:[204,192],q:300,o:[380,196]},{t:4,a:[132,98],b:[206,130],l:[150,176],m:[206,204],q:82,o:[318,208],dx:10},{t:2,a:[52,-34],b:[190,120],l:[152,174],m:[206,212],q:-84,o:[390,90],dx:14}]},
+  backhand:{x:155,two:1,prop:'racket',ball:'tennis',f:[{t:-2,a:[236,246],l:[150,186],m:[204,194],q:286,o:[380,204]},{t:4,a:[126,100],l:[148,176],m:[206,204],q:86,o:[318,210],dx:10},{t:0,a:[48,20],l:[152,174],m:[206,212],q:-30,o:[390,90],dx:14}]},
+  serve:{x:150,prop:'racket',ball:'tennis',f:[{t:-10,a:[284,368],b:[22,14],l:[150,192],m:[196,212],q:352,o:[208,6]},{t:9,a:[376,374],b:[150,120],l:[172,186],m:[196,214],q:376,o:[250,-8],h:14,dx:14},{t:34,a:[508,520],b:[200,130],l:[150,182],m:[214,246],q:530,o:[400,120],dx:24}]},
+  volley:{x:155,prop:'racket',ball:'tennis',f:[{t:10,a:[150,70],b:[140,82],l:[146,196],m:[196,216],q:20,o:[380,150]},{t:12,a:[104,62],b:[190,110],l:[136,184],m:[212,210],q:40,o:[290,150],dx:10},{t:10,a:[140,68],b:[150,80],l:[146,196],m:[200,214],q:24,o:[390,250],dx:6}]},
+  throw:{x:150,ball:'foot',grip:1,f:[{t:-8,a:[262,366],b:[96,84],l:[152,178],m:[200,196]},{t:10,a:[398,392],b:[206,120],l:[146,172],m:[208,214],dx:12},{t:30,a:[506,488],b:[214,130],l:[146,176],m:[220,250],o:[396,30],dx:20}]},
+  pitch:{x:140,ball:'base',grip:1,f:[{t:-4,a:[200,60],b:[170,70],l:[96,176],m:[182,180]},{t:-2,a:[268,368],b:[98,88],l:[124,166],m:[222,216],dx:14},{t:38,a:[404,398],b:[206,130],l:[122,180],m:[232,238],dx:28}]},
+  kick:{x:165,ball:'soccer',f:[{t:4,a:[226,206],b:[118,90],l:[212,292],m:[170,186],o:[206,337]},{t:-6,a:[214,196],b:[128,92],l:[158,164],m:[176,188],o:[222,337]},{t:-12,a:[212,184],b:[140,100],l:[96,104],m:[178,186],o:[396,120],h:4}]},
+  passkick:{x:165,ball:'soccer',f:[{t:4,a:[212,190],b:[136,100],l:[206,232],m:[166,190],o:[204,337]},{t:4,a:[206,184],b:[140,104],l:[160,184],m:[168,190],o:[216,337]},{t:4,a:[202,178],b:[146,110],l:[132,158],m:[170,190],o:[372,337]}]},
+  touch:{x:165,ball:'soccer',f:[{t:6,a:[206,170],b:[150,110],l:[158,194],m:[176,190],o:[370,250]},{t:4,a:[212,180],b:[136,96],l:[110,176],m:[170,190],o:[240,286]},{t:10,a:[206,176],b:[146,104],l:[140,190],m:[186,206],o:[250,337],dx:6}]},
+  overhead:{x:165,two:1,ball:'soccer',grip:1,f:[{t:-14,a:[330,276],l:[152,184],m:[204,204]},{t:6,a:[372,352],l:[156,182],m:[206,212],dx:6},{t:22,a:[404,408],l:[154,180],m:[214,226],o:[390,40],dx:14}]},
+  catch:{x:150,two:1,ball:'foot',f:[{t:8,a:[150,84],l:[140,190],m:[204,222],o:[380,70]},{t:4,a:[62,44],l:[134,186],m:[210,232],o:[252,98],h:6},{t:12,a:[190,76],l:[130,190],m:[214,240],o:[196,168],dx:8}]},
+  start:{x:120,all:1,f:[{t:98,a:[178,182],b:[250,270],l:[128,222],m:[158,238]},{t:58,a:[232,150],b:[70,30],l:[92,190],m:[226,228],dx:20},{t:24,a:[86,16],b:[222,132],l:[216,246],m:[104,182],dx:40}]},
+  field:{x:140,two:1,ball:'base',f:[{t:44,a:[158,122],l:[134,206],m:[176,204],o:[380,342]},{t:74,a:[162,152],l:[112,208],m:[166,216],o:[256,336]},{t:18,a:[190,64],l:[146,190],m:[196,210],o:[212,172]}]},
+  layup:{x:150,ball:'basket',grip:1,f:[{t:14,a:[158,84],b:[166,96],l:[214,232],m:[136,184]},{t:4,a:[96,28],b:[150,70],l:[104,184],m:[182,190],h:8},{t:2,a:[26,14],b:[156,96],l:[98,186],m:[184,196],h:44,o:[262,-4],dx:8}]},
+  dribble:{x:155,ball:'basket',f:[{t:28,a:[166,96],b:[130,70],l:[122,206],m:[174,218],o:[232,236]},{t:30,a:[160,116],b:[130,70],l:[122,206],m:[174,218],o:[238,336]},{t:26,a:[170,90],b:[130,70],l:[118,204],m:[178,222],o:[228,226],dx:8}]},
+  chestpass:{x:150,two:1,ball:'basket',grip:1,f:[{t:4,a:[208,72],l:[156,190],m:[196,202]},{t:10,a:[126,86],l:[142,186],m:[208,214],dx:10},{t:14,a:[94,92],l:[138,184],m:[212,222],o:[352,150],dx:16}]},
+  defend:{x:165,f:[{t:30,a:[112,72],b:[140,96],l:[116,208],m:[170,216]},{t:26,a:[104,66],b:[210,170],l:[128,198],m:[206,220],dx:4},{t:30,a:[112,72],b:[140,96],l:[118,208],m:[174,218],dx:12}]},
+  hinge:{x:165,fix:'ankle',prop:'plate',f:[{t:62,a:[180,180],l:[126,202]},{t:44,a:[182,180],l:[146,192]},{t:0,a:[180,178],l:[180,180]}]},
+  lunge:{x:200,fix:'ankle',prop:'dbEnd',f:[{t:2,a:[180,178],l:[160,176],m:[196,204]},{t:6,a:[180,178],l:[124,180],m:[190,236]},{t:8,a:[180,178],l:[98,182],m:[182,264]}]},
+  ohp:{x:165,fix:'ankle',prop:'plate',f:[{t:-2,a:[142,22],l:[180,180]},{t:-4,a:[88,2],l:[180,180]},{t:0,a:[6,0],l:[180,180]}]},
+  vpull:{x:190,fix:'wrist',hang:1,gear:'pullbar',f:[{t:2,a:[4,-4],l:[172,214]},{t:-6,a:[70,-8],l:[170,214]},{t:-12,a:[148,4],l:[168,214]}]},
+  row:{x:150,fix:'ankle',prop:'dbSide',f:[{t:62,a:[180,180],l:[140,198]},{t:62,a:[222,176],l:[140,198]},{t:61,a:[258,180],l:[140,198]}]},
+  triceps:{x:150,fix:'ankle',gear:'cable',f:[{t:8,a:[172,44],l:[172,186]},{t:8,a:[174,104],l:[172,186]},{t:8,a:[176,172],l:[172,186]}]},
+  lateral:{x:170,prop:'dbs',f:[{t:0,a:[170,168],b:[190,192],l:[172,180],m:[188,180]},{t:0,a:[126,120],b:[234,240],l:[172,180],m:[188,180]},{t:0,a:[92,90],b:[268,270],l:[172,180],m:[188,180]}]},
+  fly:{x:170,prop:'dbs',gear:'cables',f:[{t:0,a:[84,68],b:[276,292],l:[172,180],m:[188,180]},{t:0,a:[118,150],b:[242,210],l:[172,180],m:[188,180]},{t:0,a:[140,212],b:[220,148],l:[172,180],m:[188,180]}]},
+  dip:{x:190,fix:'wrist',dipbar:1,gear:'dipbar',f:[{t:8,a:[182,180],l:[172,222]},{t:18,a:[222,172],l:[166,222]},{t:26,a:[262,168],l:[160,222]}]},
+  pushup:{x:235,all:1,fix:'wrist',f:[{t:66,a:[182,180],l:[248,248]},{t:76,a:[226,172],l:[257,257]},{t:85,a:[262,172],l:[265,265]}]},
+  thrust:{x:250,fix:'ankle',gear:'bench2',belly:1,f:[{t:-58,a:[118,96],l:[62,178]},{t:-76,a:[112,96],l:[78,180]},{t:-92,a:[106,92],l:[92,180]}]},
+  legext:{x:140,fix:'hip',gear:'seat',seat:1,f:[{t:-8,a:[176,150],l:[90,190]},{t:-8,a:[176,150],l:[90,138]},{t:-8,a:[176,150],l:[90,94]}]},
+  legcurl:{x:140,fix:'hip',gear:'seat',seat:1,f:[{t:-8,a:[176,150],l:[90,98]},{t:-8,a:[176,150],l:[90,150]},{t:-8,a:[176,150],l:[90,212]}]},
+  calf:{x:170,fix:'ankle',toe:1,gear:'block',f:[{t:0,a:[176,168],l:[180,180],h:4},{t:0,a:[176,168],l:[180,180],h:16},{t:0,a:[176,168],l:[180,180],h:28}]},
+  plank:{x:240,all:1,fix:'elbow',f:[{t:81,a:[180,90],l:[262,262]},{t:82,a:[180,90],l:[263,263]},{t:71,a:[180,90],l:[267,266]}]},
+  core:{x:190,fix:'hip',floor:1,f:[{t:-89,a:[60,-40],l:[48,156]},{t:-72,a:[70,-30],l:[48,156]},{t:-54,a:[80,-10],l:[48,156]}]},
+  oly:{x:165,fix:'ankle',prop:'plate',f:[{t:60,a:[180,180],l:[124,204]},{t:-4,a:[200,160],l:[178,182],h:14},{t:8,a:[108,-8],l:[118,210]}]},
+  carry:{x:165,prop:'dbEnd',f:[{t:1,a:[180,180],l:[164,186],m:[196,200]},{t:1,a:[180,180],l:[178,184],m:[182,190]},{t:2,a:[180,180],l:[196,204],m:[160,184]}]}
+};
+
+// cam: [min ft, max ft, min height, max height, height label, angle, view label]
+// f: three key frames [name, joint, what's right, why] · p: problems [label, frame, finding, detail, cue, drill] · d: two shared drills [name, sets, reps, why]
+const SIDE90='90° side profile',OPEN='90° to your target line',DIAG='45° front angle';
+const M={
+ /* basketball beyond shooting */
+ layup:{sp:'ball',n:'Layup or finish',rig:'layup',v:'finish',hoop:[33,12],cam:[12,15,3,4.5,'Hip-to-chest height',45,DIAG],look:'last two steps, knee drive and ball placement',k:/lay.?up|finish|floater|dunk|euro|reverse|tear.?drop|finger/,
+  f:[['Gather','hip','Low, balanced gather','You lower your hips on the second-to-last step, which sets up your jump.'],['Takeoff','knee','Strong knee drive','Your inside knee drives up and helps lift you.'],['Finish','wrist','Full reach','You extend all the way before the ball leaves your hand.']],
+  p:{hard:['Too hard off the glass',2,'Ball comes out fast','Your hand pushes through the ball, so your running speed goes into the shot.','Lift the ball up softly and let the glass do the work.',['Two-foot-away touch finishes',3,'10 each side','Takes away your speed so you can learn the touch.']],balance:['Off balance at the rim',1,'Drifting past the rim','Your takeoff foot lands too far under the basket, so you jump forward instead of up.','Take off a step earlier and jump up, not through.',['Two-step stop and finish',3,'6 each side','Teaches you to turn forward speed into height.']],weak:['Missing with my weak hand',0,'Ball swings across your body','You pick the ball up on your strong side and carry it over, which rushes the finish.','Pick the ball up on the side you will finish on.',['Weak-hand Mikan drill',3,'10 makes','Lots of close weak-hand reps in a short time.']]},
+  d:[['Mikan drill',3,'10 makes each side','Builds touch and footwork around the rim.'],['Full-speed layup lines',4,'4 each side','Brings the fix up to game pace.']]},
+ dribble:{sp:'ball',n:'Ball handling',rig:'dribble',v:'dribble',cam:[8,10,2.5,4,'Hip-to-chest height',45,DIAG],look:'stance height, hand position and dribble height',k:/dribbl|handle|crossover|cross.?over|between the legs|behind the back|hesi/,
+  f:[['Control','wrist','Fingers on the ball','You control the ball with your finger pads, not your palm.'],['Pound','elbow','Firm push','Your forearm drives the ball down, so it comes back quickly.'],['Move','hip','Hips stay low','You keep your height as you change direction.']],
+  p:{lose:['Losing the ball',1,'Dribble gets too high','The ball rises above your waist, which gives defenders time to reach it.','Pound it hard and keep it below your waist.',['Low pound dribbles',3,'30 seconds each hand','A faster bounce spends less time out of your hand.']],upright:['Getting stuck on defenders',2,'Standing up on the move','Your hips rise just before you cross over, so you lose your first step.','Change direction from your hips and stay at the same height.',['Cone cross and go',4,'5 each side','Connects the move to an explosive first step.']],look:['Can’t keep my head up',0,'Eyes drop to the ball','Your chest folds forward and your eyes follow the ball on each change of hands.','Pick a spot on the rim and keep looking at it.',['Two-ball dribbling, eyes up',3,'30 seconds','Forces you to feel the ball instead of watching it.']]},
+  d:[['Stationary crossover series',3,'20 reps','Grooves clean hand changes from a low stance.'],['Full-court change-of-pace dribble',3,'2 lengths','Uses the skill at game speed.']]},
+ chestpass:{sp:'ball',n:'Passing',rig:'chestpass',v:'pass',cam:[10,12,3.5,4.5,'Chest height',90,SIDE90],look:'step, arm extension and follow-through',k:/pass|outlet|dish|assist/,
+  f:[['Load','elbow','Ball starts at your chest','You start with the ball in tight and protected.'],['Step','knee','Step into the pass','Your front foot moves toward your target, so your legs add power.'],['Release','wrist','Thumbs finish down','Your hands turn out at the end and give the ball backspin.']],
+  p:{off:['Passes are off target',2,'One hand finishes first','Your strong hand pushes past the other and turns the ball off line.','Finish with both hands pointing at your target.',['Wall-target chest passes',3,'15 reps','A taped square shows you each miss straight away.']],slow:['Passes are too slow',1,'All arms, no step','Your feet stay still, so your arms supply all the speed.','Step first, then push.',['Step-and-snap passes',3,'12 reps','Puts leg drive into every pass.']],tip:['Passes get tipped',0,'Long wind-up','You pull the ball back before you pass, and that tells the defender where it is going.','Pass from where you catch it.',['Catch-and-pass, no dip',3,'12 reps','Removes the wind-up that gives you away.']]},
+  d:[['Partner passing on the move',3,'2 lengths','Adds footwork and timing to the throw.'],['One-hand push passes',3,'10 each side','Builds a pass you can make around a defender.']]},
+ defend:{sp:'ball',n:'Defense',rig:'defend',v:'slide',cam:[12,15,3,4.5,'Hip-to-chest height',45,DIAG],look:'stance height, foot spacing and recovery',k:/defen|slide|guard|closeout|stance/,
+  f:[['Stance','hip','Loaded stance','Your hips sit back and your weight is on the balls of your feet.'],['Push','ankle','Push off the back foot','You drive off your trail foot instead of reaching with the lead one.'],['Recover','knee','Back to your base','Your feet return to shoulder width after each slide.']],
+  p:{beat:['Getting beat off the dribble',1,'Reaching with the lead foot','You step first and push second, so you are always half a beat late.','Push off your back foot before you move your front one.',['Two-slide and stick',4,'6 each side','Builds a quick push and a balanced stop.']],tall:['Standing up too much',0,'Hips creep up','You start low but rise after the first slide.','Keep your head below your opponent’s chin.',['Low-line slides',3,'20 seconds','A string at head height keeps you honest.']],feet:['Feet get tangled',2,'Feet come together','Your heels nearly touch between slides, so you can’t change direction.','Keep your feet at least shoulder width apart.',['Band-resisted slides',3,'8 each side','A light band reminds you to keep your feet apart.']]},
+  d:[['Closeout and slide',4,'5 reps','Links the sprint, the stop and the first slide.'],['Mirror drill with a partner',3,'20 seconds','Trains you to react, not guess.']]},
+ /* golf */
+ golfswing:{sp:'golf',n:'Full swing',rig:'golf',v:'swing',open:1,cam:[10,12,3,4,'Hand height',90,'Face-on, '+OPEN],look:'grip and setup, shoulder turn and impact position',k:/driv|iron|wood|hybrid|swing|tee|full/,
+  f:[['Setup','wrist','Athletic setup','Your arms hang freely and your weight is balanced over both feet.'],['Top','shoulder','Full shoulder turn','Your back turns to the target while your lower body stays steady.'],['Impact','hip','Weight moves forward','Your hips shift toward the target before the club reaches the ball.']],
+  p:{slice:['Slicing the ball',2,'Face open to your path','The club swings across the ball with the face still open, and that puts curve on the shot.','Start down with your lower body, then let your forearms rotate through the ball.',['Headcover path drill',3,'8 half-speed swings','A headcover outside the ball teaches you to swing from the inside.']],fat:['Hitting it fat or thin',2,'Low point behind the ball','Your weight stays on your back foot, so the club reaches the ground too early.','Finish your turn with your chest over your front foot.',['Line-in-the-grass drill',3,'10 swings','Shows you exactly where your club meets the turf.']],dist:['Not enough distance',1,'Short, armsy turn','Your arms lift but your shoulders stop turning early, so there is less to unwind.','Turn your back to the target before you start down.',['Step-through swings',3,'8 reps','Teaches your body to lead and your arms to follow.']]},
+  d:[['Half-swing contact drill',3,'10 balls','Centered contact comes first, then speed.'],['One-club target practice',2,'10 balls','Moves the change from practice into real shots.']]},
+ chip:{sp:'golf',n:'Chip or pitch',rig:'chip',v:'chip',open:1,cam:[8,10,2.5,3.5,'Hip height',90,'Face-on, '+OPEN],look:'weight position, wrist angle and follow-through',k:/chip|pitch|wedge|bunker|sand|flop|short game/,
+  f:[['Setup','hip','Weight favors your front foot','You start slightly forward, which helps you hit down on the ball.'],['Back','elbow','Compact backswing','Your arms and chest move back together.'],['Through','wrist','Smooth follow-through','The club keeps moving at the same pace past the ball.']],
+  p:{chunk:['Chunking it',0,'Weight drifts back','You lean away from the target to help the ball up, so the club hits the ground first.','Keep your weight on your front foot from start to finish.',['Front-foot chips',3,'10 balls','Your back toe barely touches, so you can’t lean away.']],blade:['Blading it across the green',2,'Wrists flip at the ball','Your hands stop and the club head passes them, so the leading edge hits the ball.','Keep your chest turning so your hands lead the club.',['Towel-under-arms chips',3,'10 balls','Keeps your arms and chest working as one.']],dist:['Poor distance control',1,'Backswing length varies','You take the club back a different length each time and fix it with your hands.','Match your backswing to your follow-through.',['Three-landing-spot ladder',3,'3 balls at each spot','Links swing length to carry distance.']]},
+  d:[['Landing-spot chips',3,'10 balls','Gives you a small target to land on, not just a hole.'],['Up-and-down challenge',2,'9 balls','Adds a score so practice feels like the course.']]},
+ putt:{sp:'golf',n:'Putting',rig:'putt',v:'putt',open:1,cam:[6,8,2,3,'Knee-to-hip height',90,'Face-on, '+OPEN],look:'setup, stroke length and tempo',k:/putt|green/,
+  f:[['Setup','shoulder','Eyes near the ball line','Your shoulders are level and your head is close to over the ball.'],['Back','elbow','Arms and shoulders together','The triangle from shoulders to hands holds its shape.'],['Through','wrist','Quiet hands','Your wrists stay firm past the ball.']],
+  p:{line:['Missing left or right',2,'Wrists break through impact','Your lead wrist folds as you hit the ball, which turns the putter face.','Rock your shoulders and keep your wrists quiet.',['Gate putting',3,'10 putts from 4 ft','Two tees just wider than the putter show you if the face stays on line.']],speed:['Leaving it short or long',1,'Uneven stroke length','Short backswings turn into a hit, and long ones slow down before the ball.','Use the same tempo and change only the length.',['Ladder putts',3,'10, 20 and 30 ft','Trains speed without worrying about the hole.']],short:['Missing short ones',0,'Head comes up early','Your head turns to follow the ball before it has left the putter.','Listen for the ball to drop before you look.',['Around-the-clock 3-footers',2,'8 putts','Builds confidence from every side of the hole.']]},
+  d:[['One-hand putting',2,'10 each hand','Makes you feel the weight of the putter head.'],['Two-putt challenge',2,'9 holes','Practices speed and pressure together.']]},
+ /* football */
+ qb:{sp:'football',n:'Throwing',rig:'throw',ball:'foot',v:'throw',cam:[12,15,4,5,'Chest height',90,OPEN],look:'stride, elbow height and follow-through',k:/throw|quarterback|\bqb\b|spiral|pass|bomb|slant|drop.?back/,
+  f:[['Load','elbow','Ball held high','Your elbow is near shoulder height and the ball is ready to go.'],['Release','shoulder','Hips lead your arm','Your front hip opens before your arm comes through.'],['Finish','wrist','Full follow-through','Your hand finishes across your body toward your opposite pocket.']],
+  p:{wobble:['Ball wobbles',2,'Hand slides off early','Your fingers come off the side of the ball, so it leaves without a tight spin.','Let your index finger be the last thing to touch the ball.',['One-knee spiral throws',3,'12 throws','Takes away your legs so you can feel a clean release.']],power:['Not enough zip or distance',0,'Weight stays back','You throw while your back foot is still loaded, so your arm works alone.','Step, let your hips open, then throw.',['Step-and-throw',3,'10 throws','Teaches your lower body to start the throw.']],high:['Throws sail high',1,'Leaning back at release','Your shoulders tilt up as you let go, and the ball goes with them.','Throw over a firm front leg with your chest toward the target.',['Net-target throws',4,'8 throws','A fixed target shows if your height is repeatable.']]},
+  d:[['Three-step drop and throw',4,'6 throws','Puts the fix into real footwork.'],['Stationary target throws',3,'10 throws','Builds accuracy before you add movement.']]},
+ catch:{sp:'football',n:'Catching',rig:'catch',ball:'foot',v:'catch',cam:[12,15,4,5,'Chest height',45,DIAG],look:'hand position, reach and tuck',k:/catch|receiv|route|hands|drop/,
+  f:[['Track','head','Eyes find it early','You locate the ball before you raise your hands.'],['Reach','wrist','Hands away from your body','You meet the ball out in front instead of waiting for it.'],['Tuck','elbow','Quick tuck','You bring the ball in tight to your ribs.']],
+  p:{drop:['Dropping catchable balls',1,'Catching with your body','You let the ball reach your chest, where it can bounce off.','Reach out and catch it with your fingertips.',['Wall-ball hand catches',3,'15 catches','Quick reps for soft hands away from your body.']],deep:['Losing deep balls',0,'Hands up too early','You run with your arms raised, which slows you down before the ball arrives.','Run first, then show your hands late.',['Over-the-shoulder tosses',3,'8 each side','Practices tracking the ball without slowing down.']],secure:['Losing it after the catch',2,'Eyes leave early','You turn upfield before the ball is tucked.','Watch the ball all the way into your arm.',['Catch, tuck, turn',3,'10 reps','Makes the tuck a habit before the first step.']]},
+  d:[['Tennis-ball catches',3,'20 catches','A smaller target sharpens your focus.'],['Route and catch',4,'5 reps','Adds speed and timing.']]},
+ place:{sp:'football',n:'Kicking or punting',rig:'kick',ball:'foot',v:'kick',legs:1,cam:[12,15,2.5,3.5,'Hip height',90,OPEN],look:'plant foot, contact and follow-through',k:/kick|punt|field goal|extra point/,
+  f:[['Backswing','knee','Full leg swing','Your heel comes up behind you, which loads the kick.'],['Contact','ankle','Locked ankle','Your foot stays firm as you hit the ball.'],['Follow-through','hip','Leg swings up the target line','Your kicking leg finishes toward where you are aiming.']],
+  p:{wide:['Kicks go wide',2,'Leg swings across your body','Your leg wraps around your hip, which pulls the ball off line.','Finish with your foot pointing at the target.',['No-step kicks',3,'8 kicks','Isolates the swing line without a run-up.']],short:['Not enough distance',1,'Leaning back at contact','Your chest falls away, so power goes up instead of forward.','Keep your chest over the ball a little longer.',['One-step kicks',3,'8 kicks','Builds power from a clean strike first.']],low:['Kicks come out low',1,'Hitting too high on the ball','Your plant foot is too far back, so you strike above the middle of the ball.','Plant beside the ball, not behind it.',['Plant-foot marker kicks',3,'8 kicks','A flat marker shows where your foot should land.']]},
+  d:[['Leg-swing walk-throughs',2,'10 swings','Smooths out your approach with no ball.'],['Short-to-long kick ladder',3,'3 kicks at each of 3 spots','Adds distance only while your contact stays clean.']]},
+ start:{sp:'football',n:'Sprint start or first step',rig:'start',v:'start',legs:1,cam:[12,15,2,3,'Knee-to-hip height',90,SIDE90],look:'start position, first push and body angle',k:/sprint|40|dash|start|speed|run|burst|block|line|cut/,
+  f:[['Set','hip','Hips above your shoulders','Your start position is loaded and balanced.'],['Drive','knee','Powerful first push','Your front knee drives forward under your body.'],['Accelerate','shoulder','Gradual rise','Your chest comes up over several steps, not all at once.']],
+  p:{slow:['Slow off the line',1,'Short first push','Your back foot leaves the ground before your leg is straight.','Push the ground away until your leg is long.',['Falling starts',4,'10 yards','Gets you to push while your body is leaning.']],up:['Standing up too soon',2,'Chest rises on step one','You go upright right away and lose your forward push.','Keep your chest over your knees for the first few steps.',['Wall-drive holds',3,'5 each leg','Teaches the body angle you need in the first steps.']],slip:['Losing balance at the start',0,'Weight too far forward','Too much weight on your hand makes you stumble out.','Balance the weight between your hand and both feet.',['Three-point stance holds',3,'10 seconds','Makes a balanced set position feel normal.']]},
+  d:[['Ten-yard starts',5,'1 rep, full rest','Quality speed reps while you are fresh.'],['Broad jumps',3,'4 reps','Builds the push that drives your first step.']]},
+ /* baseball */
+ bat:{sp:'baseball',n:'Hitting',rig:'bat',v:'swing',open:1,cam:[12,15,3.5,4.5,'Hand-to-chest height',90,'Open side, '+OPEN],look:'load, bat path and contact point',k:/bat|hit|swing|bunt|homer|tee/,
+  f:[['Load','elbow','Quiet hands in the load','Your hands stay back while your front foot moves.'],['Contact','wrist','Contact out front','You meet the ball in front of your body with strong arms.'],['Finish','hip','Full hip turn','Your back hip comes all the way through.']],
+  p:{under:['Popping it up',1,'Barrel drops too soon','Your back shoulder dips and the bat comes up under the ball.','Keep your shoulders level and drive through the middle of the ball.',['High-tee line drives',3,'10 swings','A high ball punishes a barrel that drops.']],ground:['Too many ground balls',2,'Rolling your wrists early','Your top hand turns over before the ball is gone, so the bat goes down on it.','Keep your palms flat through contact and extend.',['Two-ball extension drill',3,'10 swings','Teaches you to hit through the ball, not around it.']],late:['Swinging late',0,'Long load','Your hands are still moving back when the pitch is halfway to you.','Get your foot down early and let your hands go from there.',['Short-toss timing drill',4,'8 swings','Speeds up your decision without a full pitch.']]},
+  d:[['Tee work to all fields',3,'9 swings','Builds one swing for three pitch locations.'],['Front toss',3,'10 swings','Adds timing while the ball is still easy to see.']]},
+ pitch:{sp:'baseball',n:'Pitching or throwing',rig:'pitch',ball:'base',v:'throw',cam:[12,15,3.5,4.5,'Chest height',90,OPEN],look:'leg lift, stride and arm timing',k:/pitch|throw|curve|slider|fastball|mound|long.?toss/,
+  f:[['Leg lift','knee','Balanced leg lift','You control your weight over your back leg before you move.'],['Stride','elbow','Arm up on time','Your elbow is near shoulder height when your front foot lands.'],['Release','shoulder','Chest over your front leg','You finish the throw out in front with your trunk moving forward.']],
+  p:{high:['Missing high',2,'Releasing too early','Your chest is still upright when you let go, so the ball stays up.','Get your chest out over your front knee before you let go.',['Towel drill',3,'8 reps','Teaches a longer reach without throwing.']],velo:['Losing velocity',1,'Hips and shoulders turn together','There is no gap between your hip turn and your arm, so less power builds up.','Land first, then turn.',['Rocker throws',3,'10 easy throws','Builds rhythm from your back leg to your front.']],wild:['No control side to side',0,'Falling to one side','You lean at the top of your leg lift and land in a different spot each time.','Lift your knee, pause, and land on the same line.',['Balance-point throws',3,'8 throws','A pause at the top shows if you are really balanced.']]},
+  d:[['Target throws at easy effort',3,'10 throws','Builds accuracy without piling up hard throws.'],['Single-leg balance holds',3,'20 seconds each leg','Steadies the leg you push from.']]},
+ field:{sp:'baseball',n:'Fielding',rig:'field',v:'field',cam:[12,15,2,3,'Knee-to-hip height',45,DIAG],look:'glove position, hip height and transfer',k:/field|ground|glove|fly|infield|outfield|shortstop/,
+  f:[['Ready','knee','Ready to move','Your knees are bent and your weight is forward.'],['Field','wrist','Glove out in front','You meet the ball ahead of your feet where you can see it.'],['Transfer','elbow','Clean transfer','You bring the ball to your chest before you throw.']],
+  p:{under:['Ball goes under my glove',1,'Glove starts too high','Your glove comes down to the ball, so a low hop gets beneath it.','Start with your glove on the ground and work up.',['Rolled short hops',3,'12 reps','Trains your glove to begin low.']],late:['Late to the ball',0,'Flat feet as the pitch arrives','You are still settling when the ball is hit.','Take a small hop as the ball reaches the plate.',['Ready-hop reactions',4,'6 reps','Times your first step to contact.']],throw:['Bad throws after the catch',2,'Rushing the transfer','You start to throw before you have a grip or your feet are set.','Catch, step, then throw.',['Field, step, throw',3,'8 reps','Puts your feet back under the throw.']]},
+  d:[['Wall-ball grounders',3,'15 reps','Many clean reps with no partner.'],['Side-to-side grounders',3,'8 each side','Adds the footwork you use in games.']]},
+ /* tennis */
+ forehand:{sp:'tennis',n:'Forehand',rig:'forehand',v:'swing',open:1,cam:[12,15,3.5,4.5,'Chest height',90,'Open side, '+OPEN],look:'unit turn, contact point and finish',k:/forehand|topspin|ground ?stroke/,
+  f:[['Take-back','shoulder','Early shoulder turn','You turn your shoulders as one piece as the ball comes over the net.'],['Contact','wrist','Contact out in front','You meet the ball ahead of your front hip.'],['Finish','elbow','Full finish','The racket travels up and over your shoulder.']],
+  p:{net:['Hitting into the net',1,'Swing is too flat','The racket goes straight through the ball, so there is little height over the net.','Start below the ball and brush up the back of it.',['Low-to-high drop feeds',3,'12 balls','Builds net clearance with a slow, easy ball.']],long:['Sailing long',2,'Cutting the finish short','You stop the swing after contact, so you lose the spin that brings the ball down.','Finish with the racket over your shoulder every time.',['Finish-and-hold forehands',3,'10 balls','Holding the finish proves you completed the swing.']],late:['Late contact',0,'Turn starts too late','You wait for the bounce before you turn, so the ball gets beside you.','Turn as soon as you know which side it is on.',['Call “turn” drill',3,'12 balls','Saying it out loud makes you prepare sooner.']]},
+  d:[['Crosscourt rally targets',3,'20 balls','The longest path gives you the most room to groove it.'],['Shadow swings with footwork',2,'10 swings','Rehearses the motion with no ball to rush you.']]},
+ backhand:{sp:'tennis',n:'Backhand',rig:'backhand',v:'swing',open:1,cam:[12,15,3.5,4.5,'Chest height',90,'Open side, '+OPEN],look:'grip change, contact point and extension',k:/backhand|slice/,
+  f:[['Take-back','shoulder','Good coil','Your shoulders turn past your hips and load the swing.'],['Contact','wrist','Firm at contact','Your wrists stay solid as the ball hits the strings.'],['Finish','elbow','Long extension','Your arms reach toward the target before they wrap.']],
+  p:{net:['Hitting into the net',1,'Racket starts too high','You begin level with the ball, so you can’t lift it over the net.','Drop the racket below the ball before you swing.',['Low-start backhands',3,'12 balls','Trains the drop that gives you lift.']],weak:['No power',0,'Arms swing alone','Your hips and shoulders stay still, so your arms do all the work.','Turn your back hip through the ball.',['Turn-and-toss with a medicine ball',3,'8 reps','Teaches your body to start the swing.']],wide:['Spraying it wide',2,'Pulling off the ball','Your front shoulder opens early and drags the racket across.','Keep your chest sideways until the ball is gone.',['Down-the-line targets',3,'10 balls','A narrow target rewards staying sideways.']]},
+  d:[['Crosscourt backhand rally',3,'20 balls','Repeats the swing under light pressure.'],['Split step and react',3,'8 reps','Gets you to the ball in time to set up.']]},
+ serve:{sp:'tennis',n:'Serve or overhead',rig:'serve',v:'serve',cam:[12,15,4,5,'Chest height',90,OPEN],look:'toss, trophy position and contact height',k:/(?<!return of )serve|overhead|smash|toss|ace/,
+  f:[['Trophy','elbow','Strong trophy position','Your hitting elbow is up and your tossing arm is still reaching.'],['Contact','wrist','Full reach at contact','You hit the ball near the top of your reach.'],['Finish','shoulder','Weight moves into the court','Your body follows the ball forward.']],
+  p:{net:['Serving into the net',1,'Contact point drops','You let the toss fall, so you hit down on a lower ball.','Reach up and hit it at the top.',['Kneeling serves',2,'8 balls','You have to swing up to clear the net.']],toss:['Inconsistent toss',0,'Tossing from the wrist','Your hand flicks the ball, so it lands somewhere new each time.','Lift with a straight arm and let go at eye height.',['Toss and catch',3,'10 tosses','Builds a repeatable toss without a swing.']],weak:['No power',2,'Legs don’t join in','Your knees barely bend, so your arm supplies the speed.','Bend, then push up as you swing.',['Rhythm serves at half speed',3,'8 balls','Links leg drive and swing before adding pace.']]},
+  d:[['Target serves',3,'10 balls each box','Turns clean form into placement.'],['Shadow serves',2,'8 swings','Smooths the timing with no ball.']]},
+ volley:{sp:'tennis',n:'Volley',rig:'volley',v:'volley',cam:[10,12,3.5,4.5,'Chest height',45,DIAG],look:'ready position, racket preparation and step',k:/volley|net|approach|return|half.?volley/,
+  f:[['Ready','elbow','Racket up and ready','Your hands are in front of you before the ball comes.'],['Contact','knee','Step into it','You move forward to meet the ball.'],['Recover','shoulder','Back to ready','You reset quickly for the next shot.']],
+  p:{pop:['Popping it up',1,'Racket face too open','The strings tip back at contact and lift the ball.','Hold the racket firm and move through the ball.',['Wall volleys',3,'20 contacts','Fast feedback on a firm racket face.']],swing:['Swinging too much',0,'Big backswing','The racket goes behind you, so your timing has to be perfect.','Block the ball. Don’t swing at it.',['Back-to-the-fence volleys',3,'12 balls','The fence stops you from taking the racket back.']],slow:['Late to the ball',2,'No split step','You are standing still when your opponent hits.','Hop lightly as they make contact.',['Split and volley',4,'6 each side','Times your feet to the other player.']]},
+  d:[['Close-range volley rally',3,'20 contacts','Builds quick hands.'],['Approach and volley',4,'5 reps','Connects your run to a balanced shot.']]},
+ /* soccer */
+ shoot:{sp:'soccer',n:'Shooting or free kick',rig:'kick',v:'shoot',legs:1,cam:[12,15,2.5,3.5,'Hip height',90,OPEN],look:'plant foot, body lean and follow-through',k:/shoot|shot|free.?kick|penalty|strike|volley|finish|corner|goal.?kick|curl|bend|knuckle/,
+  f:[['Backswing','knee','Good leg load','Your heel comes up behind you before the strike.'],['Contact','ankle','Locked ankle','Your foot stays firm through the ball.'],['Follow-through','hip','Swing continues to the target','Your leg keeps moving after the ball has gone.']],
+  p:{over:['Shots go over the bar',1,'Leaning back at contact','Your chest falls behind the ball, so your foot gets under it.','Keep your chest and knee over the ball.',['Low-corner finishes',3,'10 shots','A low target makes you stay over the ball.']],weak:['Not enough power',0,'Short backswing','Your knee does not bend much, so there is less speed at your foot.','Bring your heel toward your hip, then snap through.',['Laces strikes from a rolling ball',3,'8 each foot','Builds clean contact before extra effort.']],wide:['Shots go wide',2,'Hips open too soon','Your hips turn past the target and pull your foot across the ball.','Point your plant foot and hips at the target.',['Gate shooting',3,'10 shots','Two cones show you if your line is true.']]},
+  d:[['Two-touch and shoot',4,'6 shots','Sets up the strike the way a game does.'],['Weak-foot finishing',3,'8 shots','Makes you a threat from both sides.']]},
+ kpass:{sp:'soccer',n:'Passing or crossing',rig:'passkick',v:'pass',legs:1,cam:[10,12,2,3,'Knee-to-hip height',90,OPEN],look:'plant foot, open hip and firm ankle',k:/pass|cross|through ball|long ball|switch|chip/,
+  f:[['Backswing','hip','Hip opens early','Your kicking hip turns out, ready for the inside of your foot.'],['Contact','ankle','Inside-foot contact','You strike with the wide, flat part of your foot.'],['Follow-through','knee','Smooth finish','Your knee continues toward the target.']],
+  p:{off:['Passes miss the target',0,'Plant foot points away','Your standing foot aims beside your teammate, and the ball follows it.','Point your standing foot where you want the ball to go.',['Gate passing',3,'15 each foot','A narrow gate rewards a straight plant foot.']],soft:['Passes are too soft',2,'Stopping at the ball','Your foot slows down right at contact.','Pass through the ball, not to it.',['Wall passes, two-touch',3,'20 passes','The rebound tells you how firm the pass was.']],bounce:['Ball bobbles or lifts',1,'Loose ankle','Your toes drop at contact, so you hit under the ball.','Pull your toes up and lock your ankle.',['Slow-roll inside-foot passes',3,'12 each foot','Lets you feel a firm, flat contact.']]},
+  d:[['Triangle passing',3,'2 minutes','Adds movement after every pass.'],['Long-short passing',3,'8 each','Teaches you to change weight and distance.']]},
+ touch:{sp:'soccer',n:'First touch or dribbling',rig:'touch',v:'control the ball',legs:1,cam:[8,10,2,3,'Knee-to-hip height',45,DIAG],look:'body shape, cushion and next step',k:/touch|trap|control|dribbl|juggl|receiv|turn/,
+  f:[['Read','hip','Moving to the ball','You step toward the ball instead of waiting.'],['Touch','ankle','Soft contact','Your foot gives a little as the ball arrives.'],['Next step','knee','Ready to go','You are balanced and can play right away.']],
+  p:{away:['Ball bounces away',1,'Stiff foot at contact','Your foot moves toward the ball, so it rebounds off you.','Pull your foot back slightly as the ball lands.',['Toss and cushion',3,'12 each foot','Teaches your foot to absorb the ball.']],slow:['Too slow after the touch',2,'Touch stops under you','The ball ends up between your feet, and you need an extra step.','Take your first touch into space.',['Directional first touch',3,'8 each side','Turns your touch into your first step.']],press:['Losing it under pressure',0,'Square to the passer','You face the ball straight on, so you can’t see the defender.','Open your hips and check your shoulder early.',['Check, open, receive',4,'6 reps','Builds the habit of looking first.']]},
+  d:[['Juggling',3,'1 minute','Many light touches in a short time.'],['Cone dribble, both feet',3,'4 runs','Keeps the ball close while you move.']]},
+ throwin:{sp:'soccer',n:'Throw-in',rig:'overhead',v:'throw',cam:[10,12,4,5,'Chest height',90,SIDE90],look:'ball position, back foot and release',k:/throw.?in|throw/,
+  f:[['Load','elbow','Ball fully behind your head','You start from a legal position with both hands.'],['Drive','hip','Hips come through first','Your body moves forward before your arms do.'],['Release','wrist','Even release','Both hands let go at the same time.']],
+  p:{short:['Not enough distance',1,'All arms','Your hips stay still, so your arms do the work.','Lean back, then lead with your hips.',['Kneeling overhead throws',3,'8 throws','Builds trunk power without your legs.']],foul:['Foul throws',2,'Back foot lifts','Your back foot leaves the ground before the ball is gone.','Drag your back toe until you let go.',['Toe-drag throw-ins',3,'8 throws','Makes the legal finish automatic.']],aim:['Hard to control',0,'Hands uneven on the ball','One hand is higher, which adds spin and turns the throw.','Make a W with your thumbs behind the ball.',['Target throws to feet',3,'10 throws','Rewards a clean, even release.']]},
+  d:[['Medicine-ball overhead throws',3,'6 reps','Builds the same pattern with light load.'],['Run-up throw-ins',3,'6 throws','Adds momentum once your form is steady.']]},
+ /* gym: mus = target muscle; range / form / grow = [frame, finding, detail, cue, drill] */
+ squat:{n:'Squat',rig:'squat',mus:'Quads',v:'squat',g:'squat',legs:1,rl:'Can’t hit depth',cam:[8,10,2.5,3.5,'Hip height',90,SIDE90],look:'hip depth, torso lean and balance',f:[['Start','hip','Stacked start','You brace before you move and the weight sits over mid-foot.'],['Descent','shoulder','Steady descent','You lower under control and keep your balance.'],['Bottom','knee','Knees follow your toes','Your knees track in the same direction as your feet.']],
+  range:[2,'Turning around early','You reverse before your hips reach knee height on most reps.','Sit down between your feet and own the bottom.',['Paused squats',3,'5 reps, 2-second pause','Builds confidence at the depth you are skipping.']],form:[1,'Hips shoot back','As it gets hard, your hips rise faster than your chest.','Push your upper back up and your knees forward together.',['Tempo squats',3,'5 reps, 3 seconds down','Slows things down so you can hold position.']],grow:[2,'Bouncing out of the bottom','You use speed at the bottom, so your quads skip the hardest part.','Take two seconds down and push evenly through your whole foot.',['Heels-up squats',3,'10–12 reps','More knee bend puts more work on your quads.']],d:[['Leg press',3,'10–12 reps','Adds leg volume without challenging your balance.'],['Split squats',3,'8 each leg','Evens out side-to-side strength.']]},
+ hinge:{n:'Deadlift or hinge',rig:'hinge',mus:'Hamstrings and glutes',v:'deadlift',legs:1,cam:[8,10,2.5,3.5,'Hip height',90,SIDE90],look:'hip position, back angle and bar path',f:[['Start','shoulder','Shoulders set over the bar','Your start position is balanced and tight.'],['Past knees','wrist','Bar stays close','The weight travels up close to your legs.'],['Lockout','hip','Clean lockout','You finish by squeezing your glutes, not leaning back.']],
+  range:[0,'Hips too high to load','You reach down with your back instead of pushing your hips behind you.','Push your hips back until you feel your hamstrings stretch.',['Wall-touch hinges',3,'10 reps','A wall behind you teaches your hips where to go.']],form:[0,'Back rounds off the floor','Your upper back gives way as the weight breaks from the floor.','Squeeze your armpits shut and push the floor away.',['Paused deadlifts',3,'4 reps, light','A pause below the knee builds a stronger start.']],grow:[1,'Lowering too fast','You drop the weight, so your hamstrings miss the stretch.','Take three seconds to lower and keep your shins still.',['Romanian deadlifts',3,'8–10 reps, 3 seconds down','Puts the work where the muscle is stretched.']],d:[['Chest-supported row',3,'10 reps','A stronger upper back holds your position.'],['Single-leg hinge',3,'8 each side','Builds hip control and balance.']]},
+ lunge:{n:'Lunge or split squat',rig:'lunge',mus:'Quads and glutes',v:'lunge',legs:1,cam:[7,9,2,3,'Knee-to-hip height',90,SIDE90],look:'stride length, knee path and torso angle',f:[['Start','hip','Balanced start','Your weight is even and your feet are hip width apart.'],['Descent','shoulder','Tall chest','Your torso stays steady as you lower.'],['Bottom','knee','Front foot stays flat','You keep your heel down and push through the whole foot.']],
+  range:[2,'Back knee stops high','You turn around well before your back knee gets near the floor.','Lower straight down until your back knee is just off the floor.',['Pad-touch split squats',3,'8 each leg','A pad on the floor gives you a clear depth target.']],form:[1,'Wobbling side to side','Your feet are in one line, so you have no side-to-side base.','Stand on train tracks, not a tightrope.',['Supported split squats',3,'8 each leg','A light hand on a rack lets your legs do the work.']],grow:[2,'Pushing off the back leg','Your back foot does part of the lift, so your front leg gets less work.','Keep most of your weight on your front foot.',['Front-foot-raised split squats',3,'10 each leg','A small step gives your front leg a longer range.']],d:[['Step-ups',3,'8 each leg','Trains one leg at a time with less balance.'],['Side-lying hip raises',2,'15 each side','Helps keep your knee and hip steady.']]},
+ hpress:{n:'Bench or chest press',rig:'bench',mus:'Chest',v:'press',g:'press',lie:1,cam:[8,10,2,3,'Bench height',90,SIDE90],look:'elbow position, bar path and touch point',f:[['Start','wrist','Stacked start','Your wrists sit right over your elbows and shoulders.'],['Touch','elbow','Controlled lower','You bring the weight down without dropping it.'],['Press','shoulder','Shoulders stay set','Your shoulder blades stay tight against the bench.']],
+  range:[1,'Stopping above your chest','The weight turns around a few inches early.','Lower until you lightly touch, then press.',['Paused presses',3,'6 reps, 1-second pause','Makes every rep reach the same spot.']],form:[2,'Elbows flare as you tire','Your elbows swing wide and your shoulders take over.','Keep your elbows about halfway between your ribs and shoulders.',['Dumbbell floor press',3,'8–10 reps','The floor helps you keep your elbows in place.']],grow:[1,'Bouncing off the bottom','You lose tension where your chest works hardest.','Take three seconds down and feel your chest stretch.',['Slow-lower dumbbell press',3,'10 reps, 3 seconds down','More time in the stretched position.']],d:[['Chest-supported row',3,'10 reps','Gives you a steadier base to press from.'],['Push-ups',2,'Stop 2 reps before failure','Easy extra chest volume.']]},
+ incline:{n:'Incline press',rig:'inclinePress',mus:'Upper chest',v:'press',g:'press',cam:[8,10,3,4,'Seated shoulder height',90,SIDE90],look:'bench angle, elbow path and depth',f:[['Start','wrist','Weights stacked','You begin with your arms vertical and steady.'],['Bottom','elbow','Controlled depth','You lower with control and no bounce.'],['Press','shoulder','Back stays on the bench','You keep contact with the pad as you press.']],
+  range:[1,'Cutting the bottom short','You turn around before your elbows pass the bench.','Lower until you feel a stretch across your upper chest.',['Incline press with a pause',3,'8 reps, 1-second pause','Makes the bottom position count.']],form:[2,'Lower back arches hard','You turn it into a flat press as the set gets tough.','Keep your ribs down and your hips on the seat.',['Low-incline press',3,'8–10 reps at 30°','A lower angle is easier to hold with good form.']],grow:[2,'Front shoulders take over','The weights drift toward your face, away from your chest.','Bring your biceps toward each other as you press.',['Low-to-high cable fly',3,'12 reps','Trains the upward, inward path.']],d:[['Chest-supported row',3,'10 reps','Keeps your shoulders balanced.'],['Incline push-ups',2,'12–15 reps','Light volume to practice the path.']]},
+ pushup:{n:'Push-up',rig:'pushup',mus:'Chest and triceps',v:'do push-ups',lie:1,bw:1,cam:[7,9,1,2,'Knee height or lower',90,SIDE90],look:'body line, elbow path and depth',f:[['Top','wrist','Hands under your shoulders','Your start position is stacked.'],['Lower','elbow','Elbows angle back','Your elbows stay at a comfortable angle to your body.'],['Bottom','hip','Straight body line','Your hips stay in line with your shoulders.']],
+  range:[2,'Half reps','Your chest stops well above the floor.','Lower until your chest is a fist from the floor.',['Hands-raised push-ups',3,'8–12 reps','An easier angle lets you train the full range.']],form:[2,'Hips sag','Your lower back dips as you get tired.','Squeeze your glutes and move as one piece.',['Push-up plank holds',3,'20 seconds','Builds the body line you lose late in the set.']],grow:[1,'Reps are too quick','You drop and bounce, so your chest does less work.','Take three seconds down on every rep.',['Slow-lower push-ups',3,'8 reps, 3 seconds down','Makes body weight feel heavier.']],d:[['Dumbbell bench press',3,'10 reps','Builds the same muscles with load you can adjust.'],['Plank',2,'30 seconds','Keeps your middle from giving out first.']]},
+ ohp:{n:'Overhead press',rig:'ohp',mus:'Shoulders',v:'press overhead',cam:[8,10,3.5,4.5,'Chest height',90,SIDE90],look:'rib position, bar path and lockout',f:[['Start','elbow','Elbows under the weight','Your forearms are close to vertical at the start.'],['Middle','wrist','Close to your face','The weight moves up in a nearly straight line.'],['Lockout','shoulder','Head comes through','You finish with the weight over your mid-foot.']],
+  range:[2,'Stopping short of lockout','Your elbows stay bent at the top.','Finish tall with your biceps near your ears, if that is comfortable.',['Half-kneeling landmine press',3,'8 each side','Trains the reach at a friendlier angle.']],form:[1,'Leaning back','Your ribs lift and it turns into a standing incline press.','Squeeze your glutes and keep your ribs down.',['Seated dumbbell press',3,'8–10 reps','Back support helps you feel a straight press.']],grow:[0,'Legs help too much','A small knee bend starts each rep, so your shoulders do less.','Stand still and press with a slow start.',['Paused shoulder press',3,'8 reps, 1-second pause','Removes the bounce from your chest.']],d:[['Lateral raises',3,'12–15 reps','Adds shoulder volume without heavy load.'],['Face pulls',3,'15 reps','Trains the muscles that balance your press.']]},
+ vpull:{n:'Pull-up or pulldown',rig:'vpull',mus:'Lats',v:'pull',cam:[8,10,4,5,'Chest height',90,SIDE90],look:'full hang, elbow path and chest position',f:[['Hang','shoulder','Active start','Your shoulders are engaged before you pull.'],['Pull','elbow','Elbows drive down','You pull with your elbows, not just your hands.'],['Top','head','Chest leads','You bring your chest up toward the bar.']],
+  range:[0,'Skipping the bottom','You start the next rep with your elbows still bent.','Let your arms go long at the bottom of every rep.',['Dead-hang pull starts',3,'5 reps','Builds strength from a full hang.']],form:[1,'Swinging to get up','Your legs kick to help you through the middle.','Cross your ankles, squeeze your glutes and stay still.',['Slow-lower pull-ups',3,'4 reps, 5 seconds down','Builds control through the whole range.']],grow:[1,'Arms doing the work','Your elbows bend first and your back joins in late.','Pull your shoulder blades down, then bend your elbows.',['Straight-arm pulldown',3,'12 reps','Teaches your lats to start the pull.']],d:[['One-arm cable pulldown',3,'10 each side','Lets each side work through a full range.'],['Dumbbell row',3,'10 each side','Adds back volume from another angle.']]},
+ row:{n:'Row',rig:'row',mus:'Upper back',v:'row',cam:[7,9,2.5,3.5,'Hip height',90,SIDE90],look:'torso angle, elbow path and squeeze',f:[['Reach','shoulder','Full reach','You let your shoulder blades move forward at the bottom.'],['Pull','hip','Torso stays still','Your back angle holds as you pull.'],['Squeeze','elbow','Elbow drives behind you','You finish the pull with your back, not your wrist.']],
+  range:[2,'Stopping before the squeeze','Your elbow stops level with your body.','Pull until your elbow passes your ribs, then pause.',['Paused rows',3,'8 reps, 1-second squeeze','Builds strength where you cut it short.']],form:[1,'Standing up as you pull','Your torso rises on each rep to help the weight.','Pick a torso angle and keep it for the set.',['Chest-supported rows',3,'10 reps','The bench takes away the body swing.']],grow:[0,'Jerking from the start','A quick yank starts each rep, so your back does less.','Start slowly and lead with your elbow.',['One-arm rows, slow lower',3,'10 each side, 3 seconds down','Keeps tension on your back longer.']],d:[['Face pulls',3,'15 reps','Trains your rear shoulders and upper back.'],['Lat pulldown',3,'10 reps','Balances rows with a vertical pull.']]},
+ curl:{n:'Curl',rig:'hammer',mus:'Biceps',v:'curl',g:'curl',cam:[6,8,3,5,'Hip-to-shoulder height',90,'Strict 90° side profile'],look:'elbow drift, swing and lowering speed',f:[['Bottom','wrist','Steady grip','Your wrist stays straight and firm.'],['Middle','elbow','Good middle range','The weight moves smoothly through the middle.'],['Top','shoulder','Controlled top','You squeeze briefly before you lower.']],
+  range:[0,'Never fully straightening','You begin the next rep with your elbow still bent.','Straighten your arm at the bottom of each rep.',['Full-range curls',3,'10 reps, lighter','Makes the stretched part of the rep count.']],form:[1,'Swinging the weight','Your torso rocks back to start each rep.','Stand against a wall and only move your forearm.',['Wall-supported curls',3,'10–12 reps','Your back on the wall takes away the swing.']],grow:[2,'Elbow drifts forward','Your shoulder joins in near the top and your biceps rests.','Pin your elbow to your side and lower for three seconds.',['Slow-lower curls',3,'8 reps, 3 seconds down','More time under load without heavier weight.']],d:[['Incline curls',3,'10 reps','Works the biceps in a stretched position.'],['Hammer curls',2,'12 reps','Adds work for the side of your arm and forearm.']]},
+ triceps:{n:'Triceps extension',rig:'triceps',mus:'Triceps',v:'extend my arm',cam:[6,8,3.5,4.5,'Elbow-to-chest height',90,SIDE90],look:'elbow position, range and lockout',f:[['Start','elbow','Elbows close to you','Your elbows start in a good spot by your sides.'],['Middle','shoulder','Quiet shoulders','Your upper body stays still.'],['Finish','wrist','Straight wrists','Your wrists stay in line with your forearms.']],
+  range:[2,'Stopping before lockout','Your elbows stay bent at the end.','Straighten fully and squeeze for one second.',['Pushdowns with a hold',3,'12 reps, 1-second squeeze','Trains the end range you are missing.']],form:[1,'Leaning on the weight','Your shoulders push down to finish the rep.','Stand tall and move only from the elbow.',['One-arm pushdowns',3,'12 each side','Lighter weight makes cheating harder.']],grow:[0,'Elbows travel forward','Your upper arms swing, so your triceps get less work.','Lock your elbows in place before you start.',['Overhead cable extension',3,'12 reps','Works the triceps in a stretched position.']],d:[['Close-grip push-ups',2,'8–15 reps','Easy extra volume with no equipment.'],['Close-grip bench press',3,'8 reps','Lets you load the triceps heavier.']]},
+ lateral:{n:'Shoulder raise',rig:'lateral',mus:'Side delts',v:'raise my arm',front:1,cam:[7,9,3.5,4.5,'Chest height',0,'Straight on, facing you'],look:'arm path, shrugging and tempo',f:[['Bottom','hip','Still start','You begin without swinging.'],['Middle','elbow','Soft elbows','You keep a small, steady bend in your elbows.'],['Top','wrist','Level finish','Both arms reach the same height.']],
+  range:[2,'Stopping low','The weights stop well below shoulder height.','Raise until your arms are about level with your shoulders, if comfortable.',['Lighter full-range raises',3,'12 reps','A lighter weight lets you reach the top.']],form:[0,'Swinging to start','Your hips rock to get the weight moving.','Pause at your sides before every rep.',['Seated lateral raises',3,'12 reps','Sitting removes the hip swing.']],grow:[1,'Shoulders shrug up','Your upper traps lift the weight before your side delts do.','Reach out to the walls, not up to the ceiling.',['Cable lateral raises',3,'12–15 each side','Keeps tension on your side delts from the start.']],d:[['Overhead press',3,'8 reps','Trains the whole shoulder with more load.'],['Rear-delt fly',3,'15 reps','Balances the front and back of your shoulder.']]},
+ fly:{n:'Chest fly',rig:'fly',mus:'Chest',v:'do flys',front:1,cam:[7,9,3.5,4.5,'Chest height',0,'Straight on, facing you'],look:'elbow bend, stretch and squeeze',f:[['Open','elbow','Comfortable stretch','You open your arms without forcing your shoulders.'],['Middle','shoulder','Shoulders stay down','You keep your neck relaxed.'],['Close','wrist','Hands meet evenly','Both sides arrive together.']],
+  range:[2,'Hands stop apart','You end the rep before your chest fully shortens.','Bring your hands together and pause.',['Fly with a 2-second squeeze',3,'12 reps','Builds the end range you skip.']],form:[1,'Turning it into a press','Your elbows bend more as it gets heavy.','Set your elbow bend and keep it.',['Lighter cable fly',3,'12–15 reps','Less load helps you hold your arm shape.']],grow:[0,'Rushing the stretch','You fly through the open position, where your chest works hard.','Take three seconds to open your arms.',['Slow-open fly',3,'10 reps, 3 seconds','Adds time in the stretched position.']],d:[['Dumbbell bench press',3,'8–10 reps','Loads your chest more heavily.'],['Push-ups',2,'Stop 2 reps before failure','Finishes your chest without a machine.']]},
+ dip:{n:'Dip',rig:'dip',mus:'Chest and triceps',v:'dip',bw:1,cam:[7,9,3.5,4.5,'Chest height',90,SIDE90],look:'depth, elbow path and lockout',f:[['Top','elbow','Strong lockout','You start with straight, steady arms.'],['Lower','shoulder','Slight forward lean','Your chest leans in a controlled way.'],['Bottom','hip','Legs stay quiet','You don’t kick to get back up.']],
+  range:[1,'Stopping high','You turn around with only a small elbow bend.','Lower to a depth your shoulders like, and repeat it.',['Band-assisted dips',3,'8 reps','Lets you practice a fuller range with less load.']],form:[2,'Dropping into the bottom','You fall the last few inches and bounce.','Take three seconds down and pause.',['Slow-lower dips',3,'5 reps, 3 seconds down','Builds control where you lose it.']],grow:[0,'Resting at the top','You hold the top too long between reps.','Keep moving and stop just short of a full rest.',['Machine or bench-supported dips',3,'12 reps','Higher reps with steady tension.']],d:[['Close-grip bench press',3,'8 reps','Builds pressing strength you can load slowly.'],['Pushdowns',3,'12 reps','Extra triceps work that is easy to recover from.']]},
+ thrust:{n:'Hip thrust or bridge',rig:'thrust',mus:'Glutes',v:'thrust',legs:1,lie:1,cam:[7,9,1.5,2.5,'Knee height',90,SIDE90],look:'foot position, lockout and rib position',f:[['Bottom','knee','Feet well placed','Your shins are close to vertical at the top.'],['Drive','ankle','Heels stay down','You push through your whole foot.'],['Top','shoulder','Steady upper back','Your upper back stays put on the bench.']],
+  range:[2,'Hips stop low','You finish below a flat line from knee to shoulder.','Push up until your body is level, then squeeze.',['Paused hip thrusts',3,'8 reps, 2-second hold','Builds the lockout you are missing.']],form:[2,'Lower back arches at the top','Your ribs flare to gain height instead of using your hips.','Tuck your chin and keep your ribs down.',['Bodyweight glute bridge',3,'12 reps, 2-second hold','Teaches the finish without load.']],grow:[1,'Feeling it in your thighs','Your feet are too close, so your quads take over.','Move your feet out a little and push through your heels.',['Single-leg glute bridge',3,'10 each side','Puts the focus on one glute at a time.']],d:[['Romanian deadlift',3,'8–10 reps','Trains your glutes in a stretched position.'],['Step-ups',3,'8 each leg','Carries hip strength into standing.']]},
+ legext:{n:'Leg extension',rig:'legext',mus:'Quads',v:'extend my knee',legs:1,cam:[6,8,2,3,'Seat height',90,SIDE90],look:'seat setup, lockout and lowering speed',f:[['Start','knee','Knee lines up with the machine','Your setup matches the pivot point.'],['Middle','hip','Hips stay down','You keep contact with the seat.'],['Top','ankle','Smooth finish','You reach the top without kicking.']],
+  range:[2,'Stopping short of straight','You lower before your knee straightens.','Squeeze at the top for one second.',['Extensions with a hold',3,'12 reps, 1-second squeeze','Trains the top of the range.']],form:[1,'Hips lift off the seat','You lean and pull to finish heavy reps.','Hold the handles and stay pinned to the seat.',['One-leg extensions',3,'10 each leg','Lighter weight, better control.']],grow:[0,'Dropping the weight','You let it fall and miss half the exercise.','Lower for three seconds on every rep.',['Slow-lower extensions',3,'10 reps, 3 seconds down','More quad work with less weight.']],d:[['Leg press',3,'10–12 reps','Adds heavier quad work.'],['Split squats',3,'8 each leg','Uses that strength in a full movement.']]},
+ legcurl:{n:'Leg curl',rig:'legcurl',mus:'Hamstrings',v:'curl my leg',legs:1,cam:[6,8,2,3,'Seat height',90,SIDE90],look:'hip position, range and lowering speed',f:[['Start','ankle','Long start','You begin with your leg nearly straight.'],['Middle','hip','Hips stay down','You don’t lift off the pad.'],['Finish','knee','Strong squeeze','You pull all the way through.']],
+  range:[2,'Stopping halfway','The pad stops before your hamstrings fully shorten.','Pull your heel under you and hold.',['Curls with a hold',3,'10 reps, 1-second squeeze','Strengthens the end range.']],form:[1,'Hips lift to help','Your hips rise as the set gets hard.','Press your hips into the pad before each rep.',['One-leg curls',3,'10 each leg','Lets you control the weight on each side.']],grow:[0,'Letting it snap back','You lose the slow lowering, where your hamstrings work hard.','Take three seconds to straighten your leg.',['Slow-lower leg curls',3,'8 reps, 3 seconds','Builds strength in the long position.']],d:[['Romanian deadlift',3,'8–10 reps','Trains your hamstrings from the hip.'],['Glute bridge',3,'12 reps','Shares the work with your glutes.']]},
+ calf:{n:'Calf raise',rig:'calf',mus:'Calves',v:'raise my heels',legs:1,cam:[6,8,.5,1.5,'Shin height',90,SIDE90],look:'heel height, bottom stretch and tempo',f:[['Bottom','ankle','Heels go below the step','You start from a real stretch.'],['Middle','knee','Knees stay steady','You don’t bend your knees to help.'],['Top','hip','Straight up','Your body rises without leaning forward.']],
+  range:[2,'Heels stop halfway','You lower before you reach the top.','Rise as high as you can and hold for one second.',['Single-leg calf raises',3,'10 each leg','Lets you focus on full height.']],form:[1,'Knees bend to help','A small dip turns the raise into a hop.','Keep your legs long and still.',['Hands-on-wall calf raises',3,'12 reps','Support lets you stay strict.']],grow:[0,'Bouncing at the bottom','You rebound out of the stretch, so your calves do less.','Pause for two seconds in the stretch.',['Paused calf raises',4,'10 reps, 2-second pause','Makes the stretched position do the work.']],d:[['Seated calf raises',3,'15 reps','Works the deeper calf muscle.'],['Jump rope',3,'45 seconds','Builds springy, durable calves.']]},
+ plank:{n:'Plank or hold',rig:'plank',mus:'Core',v:'hold a plank',lie:1,bw:1,cam:[7,9,1,2,'Knee height or lower',90,SIDE90],look:'hip height, rib position and breathing',f:[['Setup','elbow','Elbows under your shoulders','Your base is strong and stacked.'],['Hold','shoulder','Pushing the floor away','Your upper back stays active.'],['Late set','ankle','Legs stay long','Your knees stay straight as you tire.']],
+  range:[2,'Hips drift out of line','You lose a straight line from shoulder to heel.','Squeeze your glutes and tuck your ribs down.',['Short, hard planks',5,'10 seconds','Better tension beats a longer hold.']],form:[2,'Hips sag late in the set','Your lower back dips once you get tired.','Stop the set when your hips drop.',['Dead bugs',3,'8 each side','Trains the same control on your back.']],grow:[1,'Just hanging out','You hold the position without squeezing, so it stays easy.','Pull your elbows toward your toes without moving.',['Plank with shoulder taps',3,'8 each side','Makes your middle resist movement.']],d:[['Side plank',2,'20 seconds each side','Covers the sides of your core.'],['Bird dogs',2,'8 each side','Builds control with movement.']]},
+ core:{n:'Crunch or ab exercise',rig:'core',mus:'Abs',v:'crunch',lie:1,bw:1,cam:[7,9,1,2,'Knee height or lower',90,SIDE90],look:'rib movement, neck position and tempo',f:[['Start','hip','Lower back settled','You begin with your back in a comfortable spot.'],['Curl','elbow','Arms stay relaxed','You don’t pull on your head.'],['Top','shoulder','Smooth curl','Your upper back lifts one piece at a time.']],
+  range:[2,'Only your head moves','Your shoulder blades barely leave the floor.','Bring your ribs toward your hips.',['Exhale crunches',3,'10 slow reps','Breathing out helps you curl further.']],form:[1,'Using momentum','You swing up and drop back down.','Take two seconds each way.',['Dead bugs',3,'8 each side','Teaches control before speed.']],grow:[2,'No squeeze at the top','You turn around right away, so your abs relax.','Breathe out and hold the top for one second.',['Cable crunches',3,'10–12 reps','Lets you add weight over time.']],d:[['Reverse crunches',3,'10 reps','Works the same muscle from the hips.'],['Plank',2,'30 seconds','Builds stiffness to go with the movement.']]},
+ oly:{n:'Olympic lift',rig:'oly',mus:'Power',v:'lift',legs:1,cam:[10,12,3,4,'Hip-to-chest height',90,SIDE90],look:'start position, full extension and catch',gl:'Not getting more powerful',f:[['Start','shoulder','Patient start','You leave the floor smoothly without yanking.'],['Extension','hip','Hips drive through','You reach a tall position before you go under the bar.'],['Catch','elbow','Quick elbows','Your elbows come around fast to meet the bar.']],
+  range:[2,'Catching high','You catch with straight legs, which limits the weight.','Pull yourself under and meet the bar lower.',['Tall cleans',4,'3 reps, light','Teaches you to move under the bar fast.']],form:[1,'Arms bend early','You pull with your arms before your legs finish.','Keep your arms long until you are fully tall.',['Hang high pulls',4,'3 reps','Puts leg drive before arm pull.']],grow:[1,'Cutting the pull short','You drop under before you finish standing up.','Jump the floor away, then go under.',['Hang power cleans',5,'2 reps, fast','Trains speed with a simpler start.']],d:[['Front squats',3,'5 reps','Builds the strength to stand up from the catch.'],['Box jumps',4,'3 reps','Practices fast hips with no bar.']]},
+ carry:{n:'Carry or shrug',rig:'carry',mus:'Grip and traps',v:'carry weight',cam:[10,12,3,4,'Hip-to-chest height',90,SIDE90],look:'posture, step length and shoulder position',f:[['Start','hip','Tall start','You stand all the way up before you move.'],['Middle','shoulder','Shoulders stay level','The weight doesn’t pull you to one side.'],['Step','ankle','Short, quick steps','Your feet stay under you.']],
+  range:[1,'Shoulders barely move','You hold tension but don’t raise or lower fully.','Lift your shoulders straight up, then lower slowly.',['Paused shrugs',3,'10 reps, 2-second hold','Trains the top of the range.']],form:[1,'Leaning as you tire','Your ribs shift to one side to hold the weight.','Walk as if you are balancing a book on your head.',['One-side carries',3,'20 yards each side','Builds the strength that keeps you upright.']],grow:[0,'Sets are too short','You put the weight down before your grip is really challenged.','Aim for 30 to 40 seconds per set.',['Timed holds',3,'30 seconds','Gives your grip a clear target to beat.']],d:[['Farmer’s carries',3,'40 yards','Trains grip, traps and trunk together.'],['Dead hangs',3,'20 seconds','Adds grip work with no weights.']]}
+};
+const GYM=['squat','hinge','lunge','hpress','incline','pushup','ohp','vpull','row','curl','triceps','lateral','fly','dip','thrust','legext','legcurl','calf','plank','core','oly','carry'];
+GYM.forEach(k=>M[k].sp='gym');
+// Order matters: the more specific movement comes first.
+const GYMKEYS=[['legcurl',/(leg|hamstring|nordic).{0,6}curl/],['legext',/(leg|knee|quad) ?ext/],['calf',/calf|calves|heel raise/],['oly',/\bcleans?\b|snatch|\bjerks?\b|thruster|high pull/],['thrust',/thrust|bridge|glute kick/],['lunge',/lunge|split squat|step.?up|pistol|bulgarian|(single|one).?leg squat|skater/],['squat',/squat|leg press|wall sit/],['hinge',/dead.?lift|\brdls?\b|good.?morning|kettlebell swing|kb swing|hinge|back ext|hyper|romanian|rack pull|pull.?through/],
+ ['core',/crunch|sit.?up|(leg|knee) raise|\babs?\b|twist|wood.?chop|roll.?out|v.?up|bicycle|ab wheel/],['plank',/plank|hollow|dead ?bug|bird ?dog|pallof/],['pushup',/push.?up|press.?up/],['triceps',/tricep|push.?down|skull|kick.?back|(overhead|french) (ext|press.*tri)|french press/],['dip',/\bdips?\b/],['lateral',/lateral|side raise|front raise|rear.?delt|reverse fl|y.?raise|face.?pull|upright row/],['ohp',/overhead|shoulder press|military|arnold|landmine|push press|\bohp\b/],['incline',/incline.*(press|bench)|upper chest/],['fly',/\bfl(y|ye|ies|yes|ys)\b|cross.?over|pec.?dec/],['hpress',/bench|chest press|floor press|decline|board press/],['curl',/curl|bicep|brachialis/],['vpull',/pull.?ups?|chin.?ups?|pull.?down|muscle.?up/],['row',/\brows?\b|\bt.?bar\b|seal/],['carry',/carr(y|ies)|farmer|shrug|sled|yoke|suitcase/]];
+const GYMLIB={
+ hpress:'Bench press|Dumbbell bench press|Machine chest press|Decline bench press|Floor press',squat:'Back squat|Front squat|Leg press|Hack squat|Smith machine squat',hinge:'Deadlift|Romanian deadlift|Sumo deadlift|Trap-bar deadlift|Kettlebell swing|Good morning|Back extension',
+ vpull:'Pull-up|Chin-up|Lat pulldown|Assisted pull-up',curl:'Barbell curl|Dumbbell curl|Cable curl|Concentration curl|EZ-bar curl',ohp:'Overhead press|Dumbbell shoulder press|Arnold press|Push press|Machine shoulder press',row:'Barbell row|Dumbbell row|Seated cable row|T-bar row|Chest-supported row|Inverted row',
+ lunge:'Walking lunge|Reverse lunge|Bulgarian split squat|Step-up',incline:'Incline barbell press|Incline machine press',pushup:'Push-up|Diamond push-up|Incline push-up',triceps:'Triceps pushdown|Skull crusher|Overhead triceps extension|Triceps kickback',lateral:'Lateral raise|Front raise|Rear-delt fly|Face pull|Upright row',fly:'Cable fly|Dumbbell fly|Pec deck',dip:'Dip|Bench dip',
+ thrust:'Hip thrust|Glute bridge|Cable glute kickback',legext:'Leg extension',legcurl:'Seated leg curl|Lying leg curl|Nordic curl',calf:'Standing calf raise|Seated calf raise',plank:'Plank|Side plank|Hollow hold|Dead bug',core:'Crunch|Cable crunch|Hanging leg raise|Russian twist|Ab wheel rollout|Sit-up',oly:'Power clean|Snatch|Clean and jerk|Thruster',carry:'Farmer’s carry|Dumbbell shrug|Sled push'};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const LIB={
+ ball:[['Corner 3-Pointer','shot','corner'],['Free Throw','shot','free'],['Pull-Up Midrange','shot','pull'],['Wing 3-Pointer','shot','wing'],['Top-of-the-Key 3-Pointer','shot','top'],['Bank Shot','shot','bank'],['Layup','layup'],['Floater','layup'],['Dribbling','dribble'],['Crossover','dribble'],['Chest Pass','chestpass'],['On-Ball Defense','defend']],
+ gym:[['Hammer curl','curl','hammer','grow'],['Bench press','hpress','bench','stuck'],['Back squat','squat','squat','range'],['Deadlift','hinge'],['Pull-up','vpull'],['Overhead press','ohp'],['Incline curl','curl','incline','grow'],['Preacher curl','curl','preacher','grow'],['Incline dumbbell press','incline','inclinePress','stuck'],['Close-grip bench press','hpress','close','stuck'],['Goblet squat','squat','goblet','range'],['Box squat','squat','box','form']],
+ golf:[['Driver','golfswing'],['Iron shot','golfswing'],['Chip shot','chip'],['Pitch shot','chip'],['Bunker shot','chip'],['Putting','putt']],
+ football:[['Quarterback throw','qb'],['Catching','catch'],['Field goal','place'],['Punt','place'],['40-yard dash start','start'],['First step off the line','start']],
+ baseball:[['Hitting','bat'],['Bunting','bat'],['Pitching','pitch'],['Outfield throw','pitch'],['Ground balls','field'],['Fly balls','field']],
+ tennis:[['Forehand','forehand'],['Backhand','backhand'],['Serve','serve'],['Overhead smash','serve'],['Volley','volley'],['Return of serve','volley']],
+ soccer:[['Shooting','shoot'],['Free kick','shoot'],['Penalty kick','shoot'],['Passing','kpass'],['Crossing','kpass'],['First touch','touch'],['Dribbling','touch'],['Throw-in','throwin']]
+};
+for(const[k,v]of Object.entries(GYMLIB))for(const n of v.split('|'))if(!LIB.gym.some(x=>x[0]===n))LIB.gym.push([n,k]);
+const SPORTS={
+ ball:{n:'Basketball',card:'Basketball Shooting & Skills',d:'Any shot, handle, pass or stop',q:'What’s going wrong in your game?',s:'Shot or skill',ph:'Type any shot or move'},
+ gym:{n:'Gym',card:'Gym Lifting',d:'Any exercise, machine or free weight',q:'What isn’t working in the gym?',s:'Exercise',ph:'Type any exercise'},
+ golf:{n:'Golf',d:'Drives, chips and putts',q:'What’s going wrong with your golf?',s:'Shot',ph:'Type any golf shot',rig:'golf',at:1},
+ football:{n:'Football',d:'Throw, catch, kick, sprint',q:'What’s going wrong on the field?',s:'Skill',ph:'Type any football skill',rig:'throw',at:.9},
+ baseball:{n:'Baseball',d:'Hit, pitch and field',q:'What’s going wrong at the ballpark?',s:'Skill',ph:'Type any baseball skill',rig:'bat',at:0},
+ tennis:{n:'Tennis',d:'Serves, strokes, volleys',q:'What’s going wrong with your strokes?',s:'Stroke',ph:'Type any tennis shot',rig:'serve',at:.9},
+ soccer:{n:'Soccer',d:'Shoot, pass and control',q:'What’s going wrong with your touch?',s:'Skill',ph:'Type any soccer skill',rig:'kick',at:.05}
+};
+const motionsOf=sp=>Object.keys(M).filter(k=>M[k].sp===sp);
+function classify(sp,text){
+  const t=text.toLowerCase();
+  if(sp==='gym')return GYMKEYS.find(([,r])=>r.test(t))?.[0]||'';
+  if(sp==='ball'){const m=motionsOf('ball').find(k=>M[k].k.test(t));return m||(/shot|shoot|jumper|free throw|three|3|hook|fade|step.?back|mid.?range|bank|catch and/.test(t)?'shot':'')}
+  if(sp==='soccer'&&/throw/.test(t))return'throwin';
+  return motionsOf(sp).find(k=>M[k].k.test(t))||''
+}
+
 // How each constraint changes the plan: i = drill slot that is replaced.
 const ADAPT={
  shot:{
@@ -394,19 +634,72 @@ const GENERAL={
   easy:{l:'lower training load',cue:'Leave three or four good reps in the tank on every set.',say:'We’ll build up slowly. I’ve trimmed each drill to two sets, so stop well before your form breaks.',sets:2}
 };
 
+// Movements without hand-written adjustments get one built around the movement's own name.
+function adaptFor(c,k){
+  const own=ADAPT[c.group]?.[k];if(own)return own;
+  const gym=c.sport==='gym',n=c.name,D=(i,nm,s,r,w)=>({i,d:{n:nm,s,r,w}});
+  return{
+   shoulder:gym?{l:'limited upper-body range',cue:'Use the grip and range that feel smooth, and stop where they don’t.',say:'We won’t force that range. Work in the part that feels smooth, use a neutral grip where you can, and let control make it hard.',...D(0,`Comfortable-range ${n}`,3,'10 reps, 3 seconds down','Trains the same muscles inside the range you have today.')}
+    :{l:'limited upper-body range',cue:'Make a shorter motion and let your legs and hips supply the speed.',say:'You don’t need the full textbook motion. A shorter arm path with better leg and hip timing can still be accurate and repeatable.',...D(0,`Short-motion ${n}`,3,'8 reps at half speed','Moves the work to your legs and hips and keeps your arm comfortable.')},
+   lower:gym?{l:'limited lower-body range',cue:'Set up so your hips, knees and ankles stay comfortable, and only go as far as you control.',say:'We’ll work inside the range you control. Small setup changes, like foot position or a raised surface, can make this fit you.',...D(2,`Controlled-range ${n}`,3,'8 reps, 2-second pause','Builds strength in the range you own.')}
+    :{l:'limited lower-body range',cue:'Take a slightly taller stance and a shorter step, and keep your rhythm smooth.',say:'We’ll stop chasing a bigger bend or stride. A taller stance with good rhythm keeps you balanced and still uses your legs.',...D(2,`Short-step ${n}`,3,'8 reps at half speed','Keeps the timing and takes range off your hips and legs.')},
+   small:gym?{...GENERAL.small,...D(1,`Tempo ${n}`,3,'8 reps, 3 seconds down','Makes a shorter range count for more.')}
+    :{l:'shorter build',cue:'Set up a little closer and use rhythm and timing instead of reach.',say:'You don’t need to copy a taller athlete’s positions. Setting up closer and starting your legs a little earlier suits your build.',...D(1,`Close-setup ${n}`,3,'8 reps','Finds the distance where you stay balanced without reaching.')},
+   long:gym?{l:'longer limbs',cue:'Your reps cover more distance, so use a lighter weight and control all of it.',say:'Longer limbs mean more work per rep, so don’t compare your weights with anyone else’s. I’ve cut the reps and slowed the tempo.',...D(1,`Slow full-range ${n}`,3,'6–8 reps, 3 seconds down','Quality counts for more when each rep is longer.')}
+    :{l:'longer limbs',cue:'Give yourself more room at setup and keep the motion compact.',say:'Longer limbs create speed, but there’s more to control. More space at setup and a tighter motion will make you more consistent.',...D(1,`Compact ${n}`,3,'8 reps','Shortens the path so it is easier to repeat.')},
+   equip:gym?{l:'limited equipment',cue:'Use a band, a backpack or your body weight, and slow every rep down.',say:'You can train this without the full setup. Slow lowering and higher reps make light resistance work.',...D(2,`Band or backpack ${n}`,3,'12–20 reps','Keeps the movement in your week with what you have.')}
+    :{l:'limited equipment',cue:'Rehearse the motion slowly and hold your finish.',say:'You can still work on this. Slow practice reps with no ball or target are a good way to change a habit.',...D(2,`Shadow ${n}`,3,'10 slow reps','Practices the change with nothing but space.')}
+  }[k]||GENERAL[k]
+}
+
 /* ----------------------------------------------------------------- state */
-const S={tab:'coach',step:1,max:1,sport:'ball',shot:'corner',miss:'side',goal:'biceps',ex:'hammer',adapt:[],held:[],paused:false,log:[],pro:false,chart:'ball'};
+const S={v:2,tab:'coach',step:1,max:1,sport:'ball',skill:0,q:'',custom:'',motion:'',prob:'side',other:'',adapt:[],held:[],paused:false,log:[],pro:false,chart:'ball'};
 let clip=null, raf=0, run=0, busy=false;
+const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const motion=()=>S.custom?classify(S.sport,S.custom)||S.motion:LIB[S.sport][S.skill][1];
+const deep=()=>{const x=LIB[S.sport][S.skill];return!S.custom&&S.sport==='gym'&&x[2]?{ex:x[2],best:x[3]}:null};
+// Problems on offer for the chosen skill, as [key, label] pairs.
+function problems(){
+  const m=motion();if(!m)return[];
+  if(m==='shot')return Object.entries(MISSES).map(([k,x])=>[k,x.n]);
+  if(S.sport!=='gym')return Object.entries(M[m].p).map(([k,x])=>[k,x[0]]);
+  const g=M[m],l=[['grow',g.gl||`${g.mus} not growing`],['stuck',g.bw?'Stuck at the same reps':'Stuck at the same weight'],['range',g.rl||'Can’t reach full range'],['form','Form breaks down when it gets hard']],b=deep()?.best;
+  if(m==='plank')l[0][1]='Core not getting stronger';
+  return b?l.sort((x,y)=>(y[0]===b)-(x[0]===b)):l
+}
+// Match a typed problem to the closest one on offer by shared words; '' when nothing overlaps.
+const words=t=>new Set((t.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(w=>!/^(when|with|that|this|your|from|always|keep|keeps|every|time|just|really|have|cant|dont|into|gets?|goes|going|ball|before|after|they|them|then|what|some|body|instead)$/.test(w)).map(w=>w.slice(0,4)));
+function closest(text){
+  const w=words(text),m=motion();let best='',top=0;
+  for(const[k,l]of problems()){let t=l;
+    if(m==='shot')t+=' '+MISSES[k].look+' '+{side:'left right offline crooked sideways',short:'airball front weak',long:'back hard strong flat',fade:'lean leaning drift balance falling'}[k];
+    else{const x=k==='stuck'?[]:S.sport==='gym'?M[m][k]:M[m].p[k].slice(1);t=[l,x[1]||'',x[2]||''].join(' ')+' '+({grow:'size bigger muscle feel feeling growth',stuck:'plateau stall stalled weak strength heavier progress',range:'depth deep short half partial lockout',form:'shaky wobble swing cheat rounding heavy'}[k]||'')}
+    const n=[...words(t)].filter(x=>w.has(x)).length;if(n>top){top=n;best=k}}
+  return best
+}
+const same=(a,b)=>{const n=t=>t.toLowerCase().replace(/s\b/g,'').replace(/[^a-z]/g,'');return n(a)===n(b)};
+const probKey=()=>S.prob==='other'?closest(S.other)||problems()[0]?.[0]:S.prob;
 const sel=()=>{
-  if(S.sport==='ball'){const s=SHOTS[S.shot],m=MISSES[S.miss];return{group:'shot',rig:m.rig,mirror:m.front||(S.miss==='fade'&&S.shot==='corner'),front:m.rig!=='shot',
-    title:`${s.n}, ${m.t}`,look:m.look,view:m.view[S.shot],ang:S.miss==='fade'&&S.shot==='corner'?15:m.ang,dist:S.miss==='fade'?[12,15]:s.dist,h:m.h,ht:m.ht,
-    f:m.f.map(([n,j,t,ok,o])=>({n,j,t,ok,o:o(s)})),cue:m.cue,drills:[...m.drills,s.drill]}}
-  const e=EX[S.ex];return{...e,group:e.g,rig:S.ex,title:`${GOALS[S.goal].n}: ${e.s}`,f:e.f.map(([n,j,t,ok,o])=>({n,j,t,ok,o}))}
+  const m=motion(),raw=S.custom||LIB[S.sport][S.skill][0],name=esc(raw),k=probKey(),other=S.prob==='other';
+  const lab=other?(S.other?`“${esc(S.other)}”`:'general form check'):problems().find(x=>x[0]===k)?.[1]||'';
+  const low=x=>/^[A-Z][A-Z\-]/.test(x)?x:x[0].toLowerCase()+x.slice(1),base={sport:S.sport,m,name:low(name),title:`${cap(name)}: ${low(lab)}`};
+  if(m==='shot'){const id=S.custom?'pull':LIB.ball[S.skill][2],s=SHOTS[id],x=MISSES[k],near=k==='fade'&&(id==='corner'||s.near);
+    return{...base,group:'shot',rig:x.rig,mirror:x.front||near,front:x.rig!=='shot',court:s,corner:id==='corner',look:x.look,title:other?base.title:`${cap(name)}, ${x.t}`,
+      view:near?'Front view, just off the shot line':x.view[id]||{45:'45° front angle',90:'90° side profile',180:'Directly behind you'}[x.ang],ang:near?15:x.ang,dist:k==='fade'?[12,15]:s.dist,h:x.h,ht:x.ht,
+      f:x.f.map(([n,j,t,ok,o])=>({n,j,t,ok,o:o(s)})),cue:x.cue,drills:[...x.drills,s.drill]}}
+  const d=deep();
+  if(d&&d.best===k){const e=EX[d.ex];return{...base,...e,name:base.name,title:base.title,group:e.g,rig:d.ex,lie:e.g==='press'&&d.ex!=='inclinePress',legs:e.g==='squat',f:e.f.map(([n,j,t,ok,o])=>({n,j,t,ok,o}))}}
+  const g=M[m],gym=S.sport==='gym',q=gym?g[k==='stuck'?'form':k]:g.p[k].slice(1),dr=([n,s,r,w])=>({n,s,r,w}),[d0,d1,h0,h1,ht,ang,view]=g.cam;
+  const extra=gym&&k==='stuck'?(g.bw?{n:'One more rep ladder',s:4,r:'stop 1–2 reps before failure',w:'Add one total rep each week. Small jumps add up.'}:{n:'Top set, then lighter back-off sets',s:3,r:'5 heavier, then 2 sets of 8',w:'Gives you one hard set to beat and enough volume to grow from.'}):dr(g.d[1]);
+  return{...base,group:g.g||m,rig:d?d.ex:g.rig,free:!!FREE[d?d.ex:g.rig],ballKind:g.ball,look:g.look,view,ang,dist:[d0,d1],h:[h0,h1],ht,lie:g.lie,legs:g.legs,verb:g.v,court:g.hoop?{p:g.hoop,aim:null,sg:-1}:null,
+    f:g.f.map(([n,j,t,o],i)=>i===q[0]?{n,j,t:q[1],ok:0,o:q[2]}:{n,j,t,ok:1,o}),cue:q[3],like:gym?g.n.toLowerCase():'',
+    // Never prescribe the exercise the person is already doing as its own fix.
+    drills:[dr(q[4]),dr(g.d[0]),extra].map(x=>same(x.n,raw)?{n:`Tempo ${base.name}`,s:3,r:'6–8 reps, 3 seconds down',w:'Slower reps show you where you lose position.'}:x)}
 };
 const plan=()=>{
   const c=sel(),d=c.drills.map(x=>({...x})),cues=[];
-  for(const k of S.adapt){const a=ADAPT[c.group][k]||GENERAL[k];cues.unshift(a);if(a.d)d[a.i]={...a.d,tag:a.l};}
-  for(const k of S.adapt){const a=GENERAL[k];if(a?.sets&&!ADAPT[c.group][k])d.forEach(x=>{if(x.s>a.sets){x.s=a.sets;x.tag??=a.l}})}
+  for(const k of S.adapt){const a=adaptFor(c,k);cues.unshift(a);if(a.d)d[a.i]={...a.d,tag:a.l};}
+  for(const k of S.adapt){const a=GENERAL[k];if(a?.sets)d.forEach(x=>{if(x.s>a.sets){x.s=a.sets;x.tag??=a.l}})}
   return{d,cues,base:c.cue}
 };
 
@@ -415,6 +708,7 @@ const LEN={shin:62,thigh:62,torso:78,ua:46,fa:44};
 const step=(p,a,l)=>[p[0]+l*Math.sin(a*Math.PI/180),p[1]-l*Math.cos(a*Math.PI/180)];
 const mix=(a,b,t)=>a+(b-a)*t;
 function pose(rig,t,front,mirror){
+  if(FREE[rig])return freePose(rig,t);
   const F=front?FRONT[rig]:SIDE[rig].f, i=Math.min(Math.floor(t),F.length-2<0?0:F.length-2), k=F.length>1?t-i:0, A=F[i], B=F[i+1]||A, p={};
   if(front){J.forEach((n,x)=>{let q=[mix(A[x][0],B[x][0],k),mix(A[x][1],B[x][1],k)];if(mirror)q[0]=360-q[0];p[n]=q});return p}
   const v=A.map((x,n)=>mix(x,B[n],k));
@@ -422,6 +716,49 @@ function pose(rig,t,front,mirror){
   p.head=step(p.shoulder,v[2]+(rig==='shot'?6:Math.abs(v[2])>60?0:-v[2]*.35+5),36);p.elbow=step(p.shoulder,v[3],LEN.ua);p.wrist=step(p.elbow,v[4],LEN.fa);
   p.fa=v[4];p.gap=v[6];p.toe=[p.ankle[0]+24,p.ankle[1]+(v[5]>0?v[5]*.45:0)+4];return p
 }
+function freePose(rig,t){
+  const R=FREE[rig],i=Math.min(Math.floor(t),1),k=t-i,A=R.f[i],B=R.f[i+1],m=(f,d=0)=>mix(A[f]??d,B[f]??d,k),m2=f=>A[f]&&[mix(A[f][0],B[f][0],k),mix(A[f][1],B[f][1],k)],p={free:1};
+  const T=m('t'),a=m2('a'),l=m2('l'),b=m2('b'),l2=m2('m');
+  p.hip=[0,0];p.shoulder=step(p.hip,T,LEN.torso);p.head=step(p.shoulder,T*.85+3,36);p.elbow=step(p.shoulder,a[0],LEN.ua);p.wrist=step(p.elbow,a[1],LEN.fa);
+  p.knee=step(p.hip,l[0],LEN.thigh);p.ankle=step(p.knee,l[1],LEN.shin);
+  if(l2){p.kF=step(p.hip,l2[0],LEN.thigh);p.aF=step(p.kF,l2[1],LEN.shin)}else{p.kF=[p.knee[0]-11,p.knee[1]-4];p.aF=[p.ankle[0]-11,p.ankle[1]-4]}
+  if(R.two){ // both hands on one implement: solve the far elbow
+    const h=step(p.wrist,m('q',a[1])+180,7),dx=h[0]-p.shoulder[0],dy=h[1]-p.shoulder[1],d=Math.min(89,Math.hypot(dx,dy)),c=Math.acos((LEN.ua**2+d*d-LEN.fa**2)/(2*LEN.ua*d))*180/Math.PI,ang=Math.atan2(dx,-dy)*180/Math.PI;
+    p.eF=step(p.shoulder,ang+c,LEN.ua);p.wF=h}
+  else if(b){p.eF=step(p.shoulder,b[0],LEN.ua);p.wF=step(p.eF,b[1],LEN.fa)}
+  else{p.eF=[p.elbow[0]-11,p.elbow[1]-4];p.wF=[p.wrist[0]-11,p.wrist[1]-4]}
+  let low=Math.max(p.ankle[1],p.aF[1]);if(R.all)low=Math.max(low,p.wrist[1]-2,p.elbow[1]-2);
+  const y=R.hang?34-p.wrist[1]:R.dipbar?215-p.wrist[1]:R.seat?248:R.floor?334:348-m('h')-low,fx=R.fix&&R.fix!=='hip'?p[R.fix][0]:0,x=R.x-fx+m('dx');
+  for(const n in p)if(Array.isArray(p[n]))p[n]=[p[n][0]+x,p[n][1]+y];
+  p.shF=l2?l2[1]:l[1];p.sh=l[1];p.fa=a[1];p.q=m('q');
+  const toe=(q,s)=>{if(R.toe)return[R.x+24,346];const w=Math.min(1,Math.max(0,(346-q[1])/26)),f=[q[0]+23,q[1]+4],u=step(q,s-84,23);return[mix(f[0],u[0],w),mix(f[1],u[1],w)]};
+  p.toe=toe(p.ankle,p.sh);p.tF=l2?toe(p.aF,p.shF):[p.toe[0]-11,p.toe[1]-4];
+  if(R.ball){const g=step(p.wrist,p.fa,13),u=A.o||g,v=B.o||g;p.o=[mix(u[0],v[0],k),mix(u[1],v[1],k)]}
+  return p
+}
+const BALLS={basket:(x,y)=>ball(x,y),
+  golf:(x,y)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#fff"/>`,
+  tennis:(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="#E3F06A"/><path d="M${x-6} ${y-5}q6 5 0 10" stroke="#fff" stroke-width="1.6" fill="none"/>`,
+  base:(x,y)=>`<circle cx="${x}" cy="${y}" r="8" fill="#fff"/><path d="M${x-5} ${y-6}q5 6 0 12M${x+5} ${y-6}q-5 6 0 12" stroke="#D8403A" stroke-width="1.6" fill="none"/>`,
+  foot:(x,y)=>`<g transform="translate(${x} ${y}) rotate(-28)"><path d="M-19 0Q0-20 19 0Q0 20-19 0Z" fill="#A5572B"/><path d="M-7-2H7M-4-5V1M0-5V1M4-5V1" stroke="#fff" stroke-width="1.8"/></g>`,
+  soccer:(x,y)=>`<g transform="translate(${x} ${y})"><circle r="12.5" fill="#fff"/><path d="M0-5 5-1.5 3 4H-3L-5-1.500ZM0-12V-5M12-3 5-1.500M7 10 3 4M-7 10-3 4M-12-3-5-1.5" fill="#1A1F29" stroke="#1A1F29" stroke-width="1.6"/></g>`};
+function freeProp(R,p){
+  const w=p.wrist,q=p.q,at=(d,l)=>step(w,q+d,l);
+  if(R.prop==='club'||R.prop==='putter'){const e=step(w,q,108),h=step(e,q-90,R.prop==='putter'?15:13);return limb(L(step(w,q+180,14),e),3.5,'#C9D1DE')+limb(L(step(w,q+180,14),step(w,q,8)),6,'#2A3341')+limb(L(e,h),R.prop==='putter'?7:9,'#E6EAF1')}
+  if(R.prop==='bat'){const a=step(w,q,34),e=step(w,q,88);return limb(L(step(w,q+180,12),a),6,'#D9A86A')+limb(L(a,e),12,'#D9A86A')}
+  if(R.prop==='racket'){const a=step(w,q,30),c=step(w,q,54);return limb(L(step(w,q+180,8),a),6,'#C9D1DE')+`<g transform="translate(${c}) rotate(${q})"><ellipse rx="17" ry="24" fill="#fff" fill-opacity=".12" stroke="#fff" stroke-width="4"/><path d="M-7-20V20M0-23V23M7-20V20M-15-9H15M-16 0H16M-15 9H15" stroke="#fff" stroke-opacity=".45"/></g>`}
+  if(R.prop==='dbs')return[p.wrist,p.wF].map(v=>propSvg('dbEnd',{wrist:v})).join('');
+  return R.prop?propSvg(R.prop,p):''
+}
+const FGEAR={
+  pullbar:p=>`<path d="M120 34H270" stroke="#475166" stroke-width="9" stroke-linecap="round"/>`,
+  dipbar:p=>post(`M${p.wrist[0]} 358V222`)+pad(p.wrist[0]-38,222,p.wrist[0]+38,222),
+  cable:p=>post('M262 358V8M262 8H222')+`<path d="${L([222,12],p.wrist)}" stroke="#C9D1DE" stroke-width="2.5"/><circle cx="222" cy="12" r="7" fill="#8390A6"/>`+limb(L([p.wrist[0]-9,p.wrist[1]],[p.wrist[0]+9,p.wrist[1]]),6,'#C9D1DE'),
+  cables:p=>post('M8 358V40M332 358V40')+`<path d="${L([8,60],p.wF)}${L([332,60],p.wrist)}" stroke="#C9D1DE" stroke-width="2.5"/>`,
+  bench2:p=>`<path d="M${p.shoulder[0]-34} ${p.shoulder[1]+17}H${p.shoulder[0]+16}V358H${p.shoulder[0]-34}Z" fill="#39424F"/>`,
+  seat:p=>post('M140 270V354M104 354H180')+pad(118,268,182,268)+pad(110,262,98,170),
+  block:p=>'<path d="M186 350H232V360H186Z" fill="#475166"/>'
+};
 const angle=(a,b,c)=>{const u=Math.atan2(a[1]-b[1],a[0]-b[0]),v=Math.atan2(c[1]-b[1],c[0]-b[0]);let d=Math.abs(u-v)*180/Math.PI;return Math.round(d>180?360-d:d)};
 const L=(...p)=>'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');
 const limb=(d,w,c)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -445,9 +782,18 @@ function propSvg(kind,p){
   const c=kind==='barBack'?[p.shoulder[0]-9,p.shoulder[1]-7]:[x,y-3];
   return`<g transform="translate(${c})"><circle r="29" fill="#2A3341" fill-opacity=".82" stroke="#8390A6" stroke-width="3"/><circle r="19" fill="none" stroke="#566075" stroke-width="2"/><circle r="5" fill="#C9D1DE"/></g>`
 }
-function figure(rig,t,{front,mirror,f,on=-1,bare}={}){
+function figure(rig,t,{front,mirror,f,on=-1,bare,ballKind}={}){
   const p=pose(rig,t,front,mirror),near='#5A667C',far='#353E4D';let o='';
-  if(front){
+  if(p.free){
+    const R=FREE[rig];o+=FGEAR[R.gear]?.(p)||'';
+    o+=limb(L(p.hip,p.kF,p.aF),18,far)+limb(L(p.aF,p.tF),11,far)+limb(L(p.shoulder,p.eF,p.wF),13,far);
+    o+=limb(L(p.hip,p.shoulder),31,near)+limb(L(p.hip,p.knee),22,near)+limb(L(p.knee,p.ankle),17,near)+limb(L(p.ankle,p.toe),12,near)+limb(L(p.shoulder,p.head),13,near)+`<circle cx="${p.head[0]}" cy="${p.head[1]}" r="18" fill="${near}"/>`;
+    if(R.belly)o+=propSvg('plate',{wrist:[p.hip[0]+6,p.hip[1]-18]});
+    if(R.prop)o+=freeProp(R,p);
+    o+=limb(L(p.shoulder,p.elbow),16,'#6B788F')+limb(L(p.elbow,p.wrist),13,'#6B788F');
+    if(R.ball)o+=BALLS[ballKind||R.ball](...p.o);
+    if(!bare)o+=limb(L(p.head,p.shoulder,p.hip,p.knee,p.ankle,p.toe)+L(p.shoulder,p.elbow,p.wrist)+(R.f[0].m?L(p.hip,p.kF,p.aF):'')+(R.f[0].b||R.two?L(p.shoulder,p.eF,p.wF):''),3,LIME)+['shoulder','elbow','wrist','hip','knee','ankle'].map(k=>`<circle cx="${p[k][0]}" cy="${p[k][1]}" r="4" fill="#fff"/>`).join('')
+  }else if(front){
     for(const s of['L','']){const n=s?['sL','eL','wL','hL','kL','aL']:['shoulder','elbow','wrist','hip','knee','ankle'];const q=n.map(k=>p[k]);
       o+=limb(L(q[3],q[4],q[5]),19,near)+limb(L(q[5],[q[5][0]+(q[5][0]<(p.aL[0]+p.ankle[0])/2?-5:5),q[5][1]+7]),13,near)}
     o+=`<path d="${L(p.sL,p.shoulder,p.hip,p.hL)}Z" fill="${near}" stroke="${near}" stroke-width="20" stroke-linejoin="round"/>`+limb(L([(p.sL[0]+p.shoulder[0])/2,(p.sL[1]+p.shoulder[1])/2],p.head),13,near)+limb(L(p.sL,p.eL,p.wL),14,near)+limb(L(p.shoulder,p.elbow,p.wrist),14,near);
@@ -472,13 +818,13 @@ function figure(rig,t,{front,mirror,f,on=-1,bare}={}){
     const order=f.map((_,i)=>i).sort((a,b)=>(a===on)-(b===on)),seen={};
     f.forEach((c,i)=>{(seen[c.j]??=[]).push(i)});
     o+=order.map(i=>{const c=f[i],q=p[c.j],col=c.ok?LIME:AMBER,act=i===on,g=seen[c.j],mid=front?(p.sL[0]+p.shoulder[0])/2:p.shoulder[0];
-      const dir=front?(q[0]<mid?-1:1):1,bx=q[0]+dir*(46+(g.indexOf(i))*30),by=q[1]+(front?8:(c.j==='elbow'?16:c.j==='wrist'?-24:4));
+      const dir=front?(q[0]<mid?-1:1):q[0]>270?-1:1,bx=q[0]+dir*(46+(g.indexOf(i))*30),by=q[1]+(front?8:c.j==='shoulder'?-12:c.j==='head'?-14:c.j==='ankle'?-10:(c.j==='elbow'?16:c.j==='wrist'?-24:4));
       return`<g opacity="${act?1:.55}">${act?`<circle cx="${q[0]}" cy="${q[1]}" r="15" fill="none" stroke="${col}" stroke-width="3.5"/>`:''}<path d="${L([q[0]+dir*(act?16:7),q[1]],[bx-dir*12,by])}" stroke="${col}" stroke-width="2"/><circle cx="${bx}" cy="${by}" r="13" fill="${col}"/><text x="${bx}" y="${by+5}" text-anchor="middle" font-size="15" style="fill:#0D0F14;font-weight:750">${i+1}</text></g>`}).join('')
   }
   return{o,p}
 }
 function stage(t,on){
-  const c=sel(),{o,p}=figure(c.rig,t,{front:c.front,mirror:c.mirror,f:c.f,on});
+  const c=sel(),{o,p}=figure(c.rig,t,{front:c.front,mirror:c.mirror,f:c.f,on,ballKind:c.ballKind});
   const el=angle(p.shoulder,p.elbow,p.wrist),kn=angle(p.hip,p.knee,p.ankle),
     lean=angle([p.elbow[0],p.elbow[1]-50],p.elbow,p.wrist),tilt=c.front?Math.round(Math.abs(Math.atan((p.shoulder[1]-p.sL[1])/(p.shoulder[0]-p.sL[0])))*180/Math.PI):0;
   let bg='';
@@ -491,29 +837,29 @@ function stage(t,on){
 /* -------------------------------------------------------------- diagrams */
 const phone=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-8" y="-17" width="16" height="34" rx="4" fill="${LIME}"/><circle cx="4" cy="-10" r="2.6" fill="#0D0F14"/></g>`;
 function topView(){
-  const c=sel(),court=S.sport==='ball',k=court?10:22,mid=(c.dist[0]+c.dist[1])/2;
+  const c=sel(),court=c.court,mid=(c.dist[0]+c.dist[1])/2,k=court?10:Math.min(22,232/mid);
   let P,aim,sg=1,bg;
-  if(court){const s=SHOTS[S.shot];P=[s.p[0]*10,s.p[1]*10+14];aim=s.aim??Math.atan2(5.25-s.p[1],25-s.p[0])*180/Math.PI;sg=s.sg;
+  if(court){const s=court;P=[s.p[0]*10,s.p[1]*10+14];aim=s.aim??Math.atan2(5.25-s.p[1],25-s.p[0])*180/Math.PI;sg=s.sg;
     bg=`<g fill="none" stroke="#4A5569" stroke-width="2.5"><path d="M2 14H498V372M2 14V372"/><path d="M170 14V204H330V14"/><circle cx="250" cy="204" r="60"/><path d="M30 14V154A237.5 237.5 0 0 0 470 154V14"/><path d="M210 54V66.500a40 40 0 0 0 80 0V54"/></g><path d="M220 54H280" stroke="#fff" stroke-width="4"/><circle cx="250" cy="66.5" r="8" fill="none" stroke="#E8803A" stroke-width="4"/><path d="${L(P,[250,66.5])}" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 7"/>`;
-  }else{P=[150,84];aim=0;const lie=c.group==='press',R=SIDE[S.ex].gear;
+  }else{P=c.ang?[150,84]:[250,78];aim=c.ang?0:90;const lie=c.lie,R=SIDE[c.rig]?.gear||(c.rig==='inclinePress'?'flat':'');
     let g='';for(let i=25;i<500;i+=50)g+=`M${i} 0V372`;for(let i=22;i<372;i+=50)g+=`M0 ${i}H500`;
-    bg=`<path d="${g}" stroke="#1F2530" stroke-width="2"/>`+(lie?'<rect x="96" y="70" width="120" height="28" rx="8" fill="#39424F"/>':R==='preacher'?'<rect x="168" y="62" width="26" height="44" rx="6" fill="#39424F"/>':R==='box'?'<rect x="86" y="62" width="44" height="44" rx="4" fill="#39424F"/>':R==='inclineSeat'?'<rect x="88" y="70" width="92" height="28" rx="8" fill="#39424F"/>':'')+`<path d="M206 84H262m-10-8 10 8-10 8" stroke="#fff" stroke-opacity=".65" stroke-width="2.5" fill="none"/><text x="272" y="89" font-size="16" class="halo">${lie?'Your feet':'You face this way'}</text>`}
+    bg=`<path d="${g}" stroke="#1F2530" stroke-width="2"/>`+(/flat|inclineBench/.test(R)?'<rect x="96" y="70" width="120" height="28" rx="8" fill="#39424F"/>':R==='preacher'?'<rect x="168" y="62" width="26" height="44" rx="6" fill="#39424F"/>':R==='box'?'<rect x="86" y="62" width="44" height="44" rx="4" fill="#39424F"/>':R==='inclineSeat'?'<rect x="88" y="70" width="92" height="28" rx="8" fill="#39424F"/>':'')+`${c.ang?`<path d="M206 84H262m-10-8 10 8-10 8" stroke="#fff" stroke-opacity=".65" stroke-width="2.5" fill="none"/><text x="272" y="89" font-size="16" class="halo">${lie?(/pushup|plank/.test(c.rig)?'Your head':'Your feet'):S.sport==='gym'||/defend|dribble/.test(c.rig)?'You face this way':'Your target'}</text>`:''}`}
   const ca=(aim+sg*c.ang)*Math.PI/180,C=[P[0]+Math.cos(ca)*mid*k,P[1]+Math.sin(ca)*mid*k],back=Math.atan2(P[1]-C[1],P[0]-C[0]);
   const w=.36,r=mid*k*1.12,e=s=>[C[0]+Math.cos(back+s*w)*r,C[1]+Math.sin(back+s*w)*r];
   const ar=court?44:58,a0=aim*Math.PI/180,A=[P[0]+Math.cos(a0)*ar,P[1]+Math.sin(a0)*ar],B=[P[0]+Math.cos(ca)*ar,P[1]+Math.sin(ca)*ar];
-  const am=(a0+ca)/2,showA=c.ang>20&&c.ang<180,tight=court&&S.shot==='corner'&&showA,lx=C[0]>330&&court?-1:1,
+  const am=(a0+ca)/2,showA=c.ang>20&&c.ang<180,tight=c.corner&&showA,lx=C[0]>330&&court?-1:1,
     mx=tight?C[0]-9:P[0]*.42+C[0]*.58,my=tight?C[1]+24:P[1]*.42+C[1]*.58; // in the corner there is no room beside the sight line, so the distance sits under the phone label
   const horiz=Math.abs(Math.sin(back))<.5,side=tight?[-17,0]:showA?[-Math.sin(ca)*sg*17,Math.cos(ca)*sg*17]:[lx*14,0];
   const body=`<g transform="translate(${P}) rotate(${aim})"><ellipse rx="${court?8:13}" ry="${court?17:28}" fill="#8390A6"/><circle cx="${court?2:3}" r="${court?8:13}" fill="#fff"/></g>`;
   return`<svg viewBox="0 0 500 372" role="img" aria-label="Top-down view. Place the phone ${c.dist.join(' to ')} feet away, ${c.view}.">${bg}<path d="${L(C,e(-1),e(1))}Z" fill="${LIME}" fill-opacity=".13"/><path d="${L(P,C)}" stroke="${LIME}" stroke-width="3" stroke-dasharray="8 7"/>${showA?`<path d="M${A}A${ar} ${ar} 0 0 ${sg>0?1:0} ${B}" stroke="${AMBER}" stroke-width="3.5" fill="none"/><text x="${P[0]+Math.cos(am)*(ar+24)}" y="${P[1]+Math.sin(am)*(ar+24)+6}" text-anchor="middle" font-size="19" class="halo">${c.ang}°</text>`:''}${body}${phone(C[0],C[1],back*180/Math.PI)}<text x="${horiz?mx:mx+side[0]}" y="${horiz?my+32:my+side[1]+7}" text-anchor="${horiz?'middle':side[0]<0?'end':'start'}" font-size="20" class="halo">${c.dist[0]}–${c.dist[1]} ft</text><text x="${C[0]+lx*(horiz?0:26)}" y="${horiz?C[1]-30:C[1]+7}" text-anchor="${horiz?'middle':lx<0?'end':'start'}" font-size="17" class="halo">Phone</text></svg>`
 }
 function sideView(){
-  const c=sel(),k=26,g=318,mid=(c.dist[0]+c.dist[1])/2,x0=80,x1=x0+mid*k,lo=g-c.h[0]*k,hi=g-c.h[1]*k,y=(lo+hi)/2;
+  const c=sel(),g=318,mid=(c.dist[0]+c.dist[1])/2,k=Math.min(26,330/mid),x0=80,x1=x0+mid*k,lo=g-c.h[0]*k,hi=g-c.h[1]*k,y=Math.min(g-18,(lo+hi)/2),low=y+16>g-40;
   const s=6*k/246;
   return`<svg viewBox="0 0 500 372" role="img" aria-label="Side view. Set the phone at ${c.ht.toLowerCase()}, about ${c.h.join(' to ')} feet off the floor.">
   <path d="M0 ${g}H500" stroke="#4A5569" stroke-width="2.5"/><rect x="28" y="${hi}" width="${x1-28}" height="${lo-hi}" fill="${LIME}" fill-opacity=".13"/><path d="M28 ${hi}H${x1}M28 ${lo}H${x1}" stroke="${LIME}" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="4 6"/>
   <g transform="translate(${x0-180*s} ${g-360*s}) scale(${s})">${figure('stand',0,{front:1,bare:1}).o}</g>
-  <path d="M${x1} ${y+16}V${g-34}M${x1} ${g-34}L${x1-20} ${g}M${x1} ${g-34}L${x1+20} ${g}M${x1} ${g-34}V${g}" stroke="#8390A6" stroke-width="4" stroke-linecap="round"/>
+  ${low?`<path d="M${x1-14} ${g}H${x1+14}M${x1} ${y+16}V${g}" stroke="#8390A6" stroke-width="5" stroke-linecap="round"/>`:`<path d="M${x1} ${y+16}V${g-34}M${x1} ${g-34}L${x1-20} ${g}M${x1} ${g-34}L${x1+20} ${g}M${x1} ${g-34}V${g}" stroke="#8390A6" stroke-width="4" stroke-linecap="round"/>`}
   ${phone(x1,y,0)}
   <path d="M${x0} ${g+22}H${x1}M${x0} ${g+15}v14M${x1} ${g+15}v14" stroke="#fff" stroke-width="2"/><text x="${(x0+x1)/2}" y="${g+29}" text-anchor="middle" font-size="20" class="halo">${c.dist[0]}–${c.dist[1]} ft</text>
   <text x="${Math.min(x1,404)}" y="${Math.min(hi,y-17)-34}" text-anchor="middle" font-size="18" class="halo">${c.ht}</text><text x="${Math.min(x1,404)}" y="${Math.min(hi,y-17)-13}" text-anchor="middle" font-size="16" class="halo" style="fill:var(--mute)">${c.h[0]}–${c.h[1]} ft up</text></svg>`
@@ -522,30 +868,53 @@ function sideView(){
 /* ----------------------------------------------------------------- views */
 const view=$('#view'),NAMES=['Focus','Problem','Camera','Breakdown'];
 const top_=(h,p)=>`<h1 tabindex="-1">${h}</h1>${p?`<p class="lead">${p}</p>`:''}`;
+const opt=(name,id,n,d,on)=>`<label class="opt"><input type="radio" name="${name}" id="${name}-${id}" value="${id}" ${on?'checked':''}><span><b>${n}</b>${d?`<span class="mute small">${d}</span>`:''}</span></label>`;
+const mName=m=>m==='shot'?'Jump shot':M[m].n;
+function found(){const q=S.q.trim().toLowerCase().split(/\s+/).filter(Boolean),l=LIB[S.sport].map((x,i)=>[i,x]);return q.length?l.filter(([,x])=>q.every(w=>(x[0]+' '+(M[x[1]]?.mus||'')).toLowerCase().includes(w))):l}
+function skillList(){
+  const q=S.q.trim(),hit=found(),exact=hit.some(([,x])=>x[0].toLowerCase()===q.toLowerCase()),n=q||S.sport!=='gym'?12:6;let o='';
+  const own=q&&!exact?opt('skill','custom',`Use “${esc(q)}”`,S.custom?(motion()?`Closest match: ${mName(motion()).toLowerCase()}`:'Pick the closest movement below'):'Coach exactly what I typed',!!S.custom):'';
+  const list=hit.slice(0,n);if(!S.custom&&!q&&!list.some(([i])=>i===S.skill))list.unshift([S.skill,LIB[S.sport][S.skill]]);
+  o=list.map(([i,x])=>opt('skill',i,x[0],S.sport==='gym'?M[x[1]].mus:'',!S.custom&&i===S.skill)).join('');
+  if(S.custom&&!classify(S.sport,S.custom)){const ms=S.sport==='ball'?['shot',...motionsOf('ball')]:motionsOf(S.sport);
+    o=`<label class="pick">Which movement is it closest to?<select id="motion"><option value="">Choose one</option>${ms.map(m=>`<option value="${m}" ${m===S.motion?'selected':''}>${mName(m)}</option>`).join('')}</select></label>`+o}
+  return own+o+(S.sport==='gym'&&!q?`<p class="note">Showing ${list.length} of ${LIB.gym.length} exercises. Search for the rest, or type your own.</p>`:'')
+}
+function probList(){
+  if(!motion())return'<p class="note">Choose the closest movement first.</p>';
+  const oth=S.prob==='other',c=S.other&&closest(S.other);
+  return problems().map(([k,l])=>opt('prob',k,l,'',S.prob===k)).join('')+opt('prob','other','Something else','Describe it in your own words',oth)+(oth?`<input class="find" id="other" autocomplete="off" maxlength="120" placeholder="What keeps happening?" aria-label="Describe your problem" value="${esc(S.other)}"><p class="note" id="near">${hurt(S.other)?'':nearText(c)}</p>`:'')
+}
+const nearText=c=>!S.other.trim()?'Leave it blank for a general form check.':c?`Closest match: ${problems().find(x=>x[0]===c)[1].toLowerCase()}.`:'No close match in this demo, so we’ll run a general form check.';
+const typedPain=()=>hurt(S.custom)||(S.prob==='other'?hurt(S.other):'');
+const ready=()=>!!motion()&&!typedPain();
+function brief(){
+  const h=typedPain();
+  if(h)return`<div class="msg stop" style="margin-top:22px" role="alert"><h3>${ICON.stop}Safety pause</h3>${SAFE[h].map((t,i)=>`<p ${i?'class="do"':''}>${t}</p>`).join('')}</div>`;
+  return`<div class="card brief"><p>${motion()?`We’ll check <b>${sel().look}</b>.`:'Tell us the closest movement so we can check the right things.'}</p><button class="btn" data-go="3" ${ready()?'':'disabled'}>Set up my camera ${ICON.arrow.replace('<svg','<svg width="20" style="width:20px"')}</button></div>`
+}
+const SAFE={urgent:['Stop training now. Chest pain or tightness, fainting, dizziness and trouble breathing are not form problems, and this app can’t assess them.','If it is severe, sudden or not going away, call your local emergency number now. Otherwise contact a healthcare provider before you train again.'],
+  pain:['Because you’re describing pain or an injury, I won’t suggest a workaround. Changing your mechanics around it could put more stress on the area.','Pause full-volume training for now, and check in with a coach, athletic trainer or healthcare provider before you go back to these drills.']};
 const VIEWS={
  1:()=>{
   const court=`<path d="M0 0H600V340H0Z" fill="#1A1F29"/><circle cx="420" cy="420" r="250" fill="none" stroke="#2B3443" stroke-width="5"/><path d="M0 318H600V340H0Z" fill="#232A36"/><path d="M548 0V340" stroke="#39424F" stroke-width="12"/><path d="M497 44V126" stroke="#E6EAF1" stroke-width="7" stroke-linecap="round"/><path d="M497 112H548" stroke="#566075" stroke-width="7"/><path d="M436 114H494" stroke="#E8803A" stroke-width="6" stroke-linecap="round"/><path d="m440 118 10 44h30l10-44M452 118l10 44m16-44-10 44M444 134h44M448 149h36" stroke="#C9D1DE" stroke-width="2" fill="none"/><path d="M286 44Q392-30 464 100" stroke="${LIME}" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" fill="none"/>`;
   const gym=`<path d="M0 0H600V340H0Z" fill="#1A1F29"/><path d="M0 318H600V340H0Z" fill="#232A36"/><path d="M392 150V318M560 150V318" stroke="#39424F" stroke-width="10"/>${[190,250].map(y=>`<path d="M380 ${y}H572" stroke="#39424F" stroke-width="8"/>`+[410,464,518].map(x=>`<g fill="#475166"><rect x="${x-19}" y="${y-28}" width="13" height="24" rx="3"/><rect x="${x+7}" y="${y-28}" width="13" height="24" rx="3"/><rect x="${x-8}" y="${y-19}" width="17" height="6"/></g>`).join('')).join('')}`;
   const card=(id,t,d,bg,f)=>`<button class="sport" data-sport="${id}"><span class="art"><svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${bg}${f}</svg></span><span class="cap"><span><b>${t}</b><span class="mute">${d}</span></span><span class="go">${ICON.arrow}</span></span></button>`;
   return`<div class="top"><div>${top_('What do you want to fix?','Tell us the problem. We’ll show you where to put your phone, what to change, and how to fit it to your body.')}</div><p class="badge">${ICON.chip}Hybrid AI: On-device angle tracking + smart cloud coaching</p></div>
-  <div class="two sports">${card('ball','Basketball Shooting','Misses, range and balance',court,`<g transform="translate(104 44) scale(.76)">${figure('shot',2,{}).o}</g>`)}${card('gym','Gym Lifting','Growth, strength and depth',gym,`<g transform="translate(28 5) scale(.87)">${figure('hammer',1.5,{}).o}</g>`)}</div>
-  <div class="soon"><h2>Coming in Phase 2</h2><ul aria-label="Phase 2 roadmap">
-  <li><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V2l8 3.500L6 9M3 16h7"/></svg>Golf</li><li><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="7"/><path d="M4.5 3.800Q8 9 4.5 14.200M13.5 3.800Q10 9 13.5 14.2"/></svg>Baseball</li><li><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 2.5 3 3-8 8.5-3.5-3.500ZM4.5 13l-2.5 2.5"/><circle cx="14.5" cy="14" r="1.8"/></svg>Cricket</li></ul></div>`},
- 2:()=>{
-  const opt=(name,id,o,cur)=>`<label class="opt"><input type="radio" name="${name}" id="${name}-${id}" value="${id}" ${id===cur?'checked':''}><span><b>${o.n}</b>${o.d?`<span class="mute small">${o.d}</span>`:''}</span></label>`;
-  const set=(t,name,items,cur)=>`<fieldset><legend>${t}</legend><div class="opts">${items.map(([k,o])=>opt(name,k,o,cur)).join('')}</div></fieldset>`;
-  const b=S.sport==='ball';
-  return top_(b?'What’s going wrong with your shot?':'What isn’t working in the gym?')+`<div class="two" style="margin-top:26px;gap:26px 18px">${b?set('Shot type','shot',Object.entries(SHOTS),S.shot)+set('Miss pattern','miss',Object.entries(MISSES).map(([k,m])=>[k,{n:m.n,d:{side:'Off line, not off distance',short:'Front rim or airball',fade:'Drifting as you jump'}[k]}]),S.miss)
-   :set('Muscle or goal','goal',Object.entries(GOALS),S.goal)+set('Target area and exercise','ex',GOALS[S.goal].ex.map(k=>[k,{n:EX[k].n,d:EX[k].look[0].toUpperCase()+EX[k].look.slice(1)}]),S.ex)}</div>
-  <div class="card brief"><p>We’ll check <b>${sel().look}</b>.</p><button class="btn" data-go="3">Set up my camera ${ICON.arrow.replace('<svg','<svg width="20" style="width:20px"')}</button></div>`},
+  <div class="two sports">${card('ball',SPORTS.ball.card,SPORTS.ball.d,court,`<g transform="translate(104 44) scale(.76)">${figure('shot',2,{}).o}</g>`)}${card('gym',SPORTS.gym.card,SPORTS.gym.d,gym,`<g transform="translate(28 5) scale(.87)">${figure('hammer',1.5,{}).o}</g>`)}</div>
+  <div class="more">${Object.entries(SPORTS).filter(([,x])=>x.rig).map(([k,x])=>`<button class="sport mini" data-sport="${k}"><span class="art"><svg viewBox="-40 -62 440 434" aria-hidden="true"><path d="M-900 352H1300V380H-900Z" fill="#232A36"/>${figure(x.rig,x.at,{}).o}</svg></span><span class="cap"><span><b>${x.n}</b><span class="mute small">${x.d}</span></span></span></button>`).join('')}</div>
+  <div class="soon"><h2>Coming next</h2><ul aria-label="Roadmap"><li><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12.5 2.5 3 3-8 8.5-3.5-3.500ZM4.5 13l-2.5 2.5"/><circle cx="14.5" cy="14" r="1.8"/></svg>Cricket</li></ul></div>`},
+ 2:()=>{const x=SPORTS[S.sport];
+  return top_(x.q)+`<div class="two" style="margin-top:26px;gap:26px 18px"><fieldset><legend>${x.s}</legend><input class="find" id="q" type="search" autocomplete="off" maxlength="40" placeholder="${x.ph}" aria-label="${x.ph}" value="${esc(S.q)}"><div class="opts" id="skills">${skillList()}</div></fieldset>
+  <fieldset><legend>What’s going wrong?</legend><div class="opts" id="probs">${probList()}</div></fieldset></div><div id="brief">${brief()}</div>`},
  3:()=>{const c=sel();
   return top_('Put your phone here',c.title+'.')+`<dl class="specs"><div><dt>Distance</dt><dd>${c.dist[0]}–${c.dist[1]} ft</dd></div><div><dt>Height</dt><dd>${c.ht}</dd></div><div><dt>Angle</dt><dd>${c.view}</dd></div></dl>
   <div class="two dia"><section class="card"><h2>From above</h2>${topView()}</section><section class="card"><h2>Phone height</h2>${sideView()}</section></div>
-  <div class="two" style="margin-top:18px"><section class="card"><h2>Before you record</h2><div class="check">${['Light is in front of you, not behind','Your full body stays in frame, head to feet'+(S.sport==='ball'?', with room to jump':''),S.sport==='ball'?'Phone is vertical and locked level':c.group==='press'?'Phone is horizontal and locked level':'Phone is vertical and locked level',S.sport==='ball'?'Record 5 or 6 shots in one clip':'Record one working set of 5 or more reps'].map((t,i)=>`<label><input type="checkbox" id="ck${i}">${t}</label>`).join('')}</div></section>
+  <div class="two" style="margin-top:18px"><section class="card"><h2>Before you record</h2><div class="check">${['Light is in front of you, not behind',S.sport==='gym'?'Your full body and the equipment stay in frame':'Your full body stays in frame, with room to move',`Phone is ${c.lie?'horizontal':'vertical'} and locked level`,S.sport==='gym'?'Record one working set of 5 or more reps':/ball|golf|tennis|soccer/.test(S.sport)?'Phone is out of the ball’s path, then record 5 or 6 reps':'Record 5 or 6 reps in one clip'].map((t,i)=>`<label><input type="checkbox" id="ck${i}">${t}</label>`).join('')}</div></section>
   <section class="card" id="up"></section></div>`},
- 4:()=>{const c=sel(),flip=S.sport==='gym'&&c.ang===45;
+ 4:()=>{const c=sel(),flip=c.ang===45&&!c.front;
   return top_('Your form breakdown',c.title+'.')+`<div class="diag" style="margin-top:24px"><section class="card stage" aria-label="Key-frame skeleton overlay"><svg id="stage" viewBox="-20 -24 400 424" role="img" aria-label="Skeleton overlay of your movement with numbered checkpoints"></svg><div class="play"><button id="play" aria-label="Play movement">${ICON.play}</button><div class="track"><input type="range" id="scrub" min="0" max="2" step="0.01" value="0" aria-label="Scrub through key frames"><div class="ticks">${c.f.map(f=>`<span>${f.n}</span>`).join('')}</div></div></div></section>
-  <section class="card"><h2>What we saw</h2><ol class="saw">${c.f.map((f,i)=>`<li><button data-f="${i}" class="${f.ok?'ok':''}"><i>${i+1}</i><span><span class="h"><b>${f.t}</b><em>${f.ok?'Keep':'Work on'}</em></span><p>${f.o}</p></span></button></li>`).join('')}</ol><p class="note">General training feedback, not medical advice. ${clip?'Your clip stayed on this device. This demo shows a sample result, not a reading of your video.':'Sample result from the demo clip.'}${flip?' The figure is turned to a side view.':''}</p></section></div>
+  <section class="card"><h2>What we saw</h2><ol class="saw">${c.f.map((f,i)=>`<li><button data-f="${i}" class="${f.ok?'ok':''}"><i>${i+1}</i><span><span class="h"><b>${f.t}</b><em>${f.ok?'Keep':'Work on'}</em></span><p>${f.o}</p></span></button></li>`).join('')}</ol><p class="note">General training feedback, not medical advice. ${clip?'Your clip stayed on this device. This demo shows a sample result, not a reading of your video.':'Sample result from the demo clip.'}${c.like&&!same(c.like,LIB.gym[S.skill][0])||c.like&&S.custom?` The figure shows a general ${c.like} movement, not your exact variation.`:''}${flip?' The figure is turned to show the movement from the side.':''}</p></section></div>
   <div class="plan"><section class="card" id="plan"></section><section class="card chat"><h2>Push back / adjust to my body</h2><div class="log" id="log" role="log" aria-live="polite" tabindex="0" aria-label="Coaching chat"></div><div class="chips" id="chips"></div><form id="f"><input id="say" autocomplete="off" maxlength="300" placeholder="Tell us what doesn’t fit you" aria-label="Your constraint"><button class="btn" aria-label="Send">${ICON.arrow.replace('<svg','<svg style="width:20px"')}</button></form></section></div>
   <div class="bar"><button class="btn alt" data-go="2">Fix something else</button><button class="btn alt" data-tab="progress">See my progress</button></div>`}
 };
@@ -578,7 +947,7 @@ function analyse(){
   $('.enter',view).innerHTML=`<div class="scan" role="status"><svg viewBox="-20 -24 400 424" aria-hidden="true"></svg><h1 style="font-size:32px" tabindex="-1">Reading your movement</h1><ul>${['Tracking joints on this device','Measuring angles at key frames','Matching drills to your problem'].map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
   scrollTo(0,0);const svg=$('.scan svg'),li=$$('.scan li');
   const tick=n=>{if(me!==run)return;const k=(n-t0)/T;if(k>=1)return go(4);li.forEach((e,i)=>e.classList.toggle('on',k>i*.3));
-    svg.innerHTML=figure(c.rig,calm?1:1-Math.cos(k*Math.PI*2),c).o.replace(/<g opacity=[\s\S]*$/,'')+(calm?'':`<path d="M-20 ${360*Math.abs(1-(k*3)%2)}H400" stroke="${LIME}" stroke-width="2" opacity=".7"/>`);raf=requestAnimationFrame(tick)};
+    svg.innerHTML=figure(c.rig,calm?1:Math.min(2,Math.max(0,1-Math.cos(k*Math.PI*2))),c).o.replace(/<g opacity=[\s\S]*$/,'')+(calm?'':`<path d="M-20 ${360*Math.abs(1-(k*3)%2)}H400" stroke="${LIME}" stroke-width="2" opacity=".7"/>`);raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick)
 }
 
@@ -602,8 +971,8 @@ function drawPlan(hot=[]){
   <ol class="drills" ${S.paused?'aria-disabled="true"':''}>${d.map((x,i)=>`<li class="${hot.includes(i)?'new':''}">${x.tag?`<span class="tag">Adjusted for ${x.tag}</span>`:''}<div class="h"><h3>${x.n}</h3><span class="dose">${x.s} × ${x.r}</span></div><p>${x.w}</p></li>`).join('')}</ol>`
 }
 function chips(){
-  const g=sel().group,list=S.paused?['I’m pain-free now and cleared to train.']:g==='shot'?['My right shoulder is tight (cleared to play) — I can’t raise my elbow that high.','My wrist hurts right now when I shoot.','I’m shorter and shoot from a lower set point.']
-   :['My right shoulder is tight (cleared to train) — I can’t move it through the full range.','My wrist hurts right now when I lift.',g==='squat'?'My thighs are long, so I always lean forward.':'My arms are long, so every rep travels further.'];
+  const c=sel(),g=c.group,gym=S.sport==='gym',ok=gym?'cleared to train':'cleared to play',list=S.paused?['I’m pain-free now and cleared to train.']:g==='shot'?['My right shoulder is tight (cleared to play) — I can’t raise my elbow that high.','My wrist hurts right now when I shoot.','I’m shorter and shoot from a lower set point.']
+   :[c.legs?`My hips are tight (${ok}) — I can’t move that far.`:`My right shoulder is tight (${ok}) — I can’t move it that far.`,`My ${c.legs?'knee':'wrist'} hurts right now when I ${c.verb||M[c.m].v}.`,!gym?'I’m shorter, so I can’t reach the way taller players do.':c.legs?'My legs are long, so every rep travels further.':'My arms are long, so every rep travels further.'];
   $('#chips').innerHTML=list.map(t=>`<button data-say>${t}</button>`).join('')
 }
 function addMsg(m){
@@ -615,27 +984,32 @@ function addMsg(m){
 }
 
 /* ------------------------------------------- mocked constraint-aware coach */
-function read(raw){
-  const s=raw.toLowerCase().replace(/[’`]/g,"'"),g=sel().group;
+function hurt(raw){
+  const s=raw.toLowerCase().replace(/[’`]/g,"'");
   // Remove clear denials of pain first ("no pain", "doesn't hurt"), but keep "doesn't hurt until…" and "not without pain".
   const x=s.replace(/\b(pain|injury)[- ]free\b/g,'').replace(/(?<!(not|n't|never)\b.{0,25})\b(no|without|zero|not in)( any| more| real)? (pain|injury|injuries)\b/g,'')
    .replace(/\b(does ?n'?t|do ?n'?t|is ?n'?t|not|no longer|never)( really| actually| even)? (hurt|hurts|hurting|painful|injured|sore)\b(?!.{0,12}\b(until|unless|except)\b)/g,'');
   if(/chest pain|chest (hurts|tight)|faint|pass(ed|ing) out|can'?t breathe|short(ness)? of breath|dizz/.test(x))return'urgent';
-  if(/hurt|pain|\bach(e|es|ing|y)\b|\bsore|injur|sharp|stabb|burning|swoll|swelling|numb|tingl|sprain|strain|\btore\b|\btorn\b|fractur|broke|disloc|popped|surgery|concuss|tendin|tendon/.test(x))return'pain';
+  if(/\bhurt|\bpain(?!t)|ache(s|d)?\b|\bach(ing|y)\b|\bsore|injur|\bsharp (feeling|sensation)|twinge|stabb|burning|swoll|swelling|\bnumb(ness)?\b|tingl|sprain|\bstrain|\btore\b|\btorn\b|fractur|\bbroken? (my|a|an|bone)|disloc|\bpopped(?! (it |the ball |them )?(up|out))|surgery|concuss|tendin|tendon/.test(x))return'pain';
   // "Not cleared", "isn't pain-free" and similar always pause, and can never lift a pause.
   if(/(\bnot|n't|\bnever|\bwithout being)\b.{0,18}\b(cleared|pain[- ]free)/.test(s))return'pain';
+  return''
+}
+function read(raw){
+  const s=raw.toLowerCase().replace(/[’`]/g,"'"),h=hurt(raw);if(h)return h;
   if(S.paused&&/\bcleared\b|pain[- ]free|\bno (more )?pain\b|(does|do)n'?t hurt|no longer hurts?/.test(s)&&!/\b(until|unless|except|if|when will|almost|nearly)\b/.test(s))return'resume';
   if(/\b\d+ ?min|no time|short on time|less time|not much time|busy/.test(s))return'time';
-  if(/\bno (hoop|gym|court|rack|bench|weights?|dumbbells?|barbell|equipment)|at home|only have|don'?t have (a|any|access)|without a (hoop|rack|bench)/.test(s))return'equip';
+  if(/\bno (hoop|gym|court|rack|bench|weights?|dumbbells?|barbell|equipment|machine|cables?|clubs?|racket|bat|balls?|goal|field|course|partner)|at home|only have|don'?t have (a|any|access)|without a (hoop|rack|bench)/.test(s))return'equip';
   if(/set point|\bshorter\b|\bi'?m (a bit |a little |kind of |pretty |really |quite )?(short|small)\b|\bi am (short|small)|short arms/.test(s))return'small';
   if(/\btall|long(er)? (arm|leg|thigh|femur|limb|torso)|wingspan|\b(arms|legs|thighs|femurs) are (really |pretty |very )?long/.test(s))return'long';
-  if(/ankle|knee|\bhips?\b|hamstring|calf|calves|lower back|\bquad/.test(s))return'lower';
-  if(/shoulder|elbow|overhead|raise|\barm\b|wrist|upper back|\blats?\b/.test(s))return'shoulder';
+  if(/upper back/.test(s))return'shoulder';
+  if(/ankle|knee|\bhips?\b|hamstring|calf|calves|\bback\b(?!swing)|\bquad|groin|\blegs?\b/.test(s))return'lower';
+  if(/shoulder|elbow|overhead|raise|\barms?\b|wrist|\blats?\b|neck/.test(s))return'shoulder';
   if(/beginner|new to|just start|tired|fatigue|too hard|too heavy|weak|exhaust/.test(s))return'easy';
   return''
 }
 function apply(k){
-  const g=sel().group,a=ADAPT[g][k]||GENERAL[k],old=plan().d;
+  const a=adaptFor(sel(),k),old=plan().d;
   S.adapt=S.adapt.filter(x=>x!==k).concat(k);const now=plan().d,hot=now.map((d,i)=>d.n!==old[i].n||d.s!==old[i].s?i:-1).filter(i=>i>=0);
   drawPlan(hot.length?hot:[-1]);
   return{a,swap:a.d?`${old[a.i].n!==a.d.n?`<s>${old[a.i].n}</s><br>`:''}<b>${a.d.n}</b>, ${now[a.i].s} × ${a.d.r}`:a.sets?'<b>All drills set to 2 sets</b>':'<b>Main cue updated</b>'}
@@ -644,8 +1018,7 @@ function answer(raw){
   const k=read(raw),out=[];
   if(k==='pain'||k==='urgent'){
     S.paused=true;drawPlan();
-    return[{k:'stop',t:k==='urgent'?['Stop training now. Chest pain or tightness, fainting, dizziness and trouble breathing are not form problems, and this app can’t assess them.','If it is severe, sudden or not going away, call your local emergency number now. Otherwise contact a healthcare provider before you train again.']
-      :['Because you’re describing pain or an injury, I won’t suggest a workaround. Changing your mechanics around it could put more stress on the area.','Pause full-volume training for now, and check in with a coach, athletic trainer or healthcare provider before you go back to these drills.']}]}
+    return[{k:'stop',t:SAFE[k]}]}
   if(k==='resume'){
     S.paused=false;const h=S.held.splice(0);drawPlan();
     out.push({k:'bot',t:['Good to hear. Your drills are back. Start at about half the usual volume, and stop if the pain returns.']});
@@ -666,11 +1039,11 @@ function send(raw){
 }
 
 /* -------------------------------------------------------------- progress */
-const DATA={ball:[52,55,51,58,61,59,64,63,68,70,69,74],gym:[60,58,63,62,66,69,67,71,72,70,76,79]};
+const DATA={ball:[52,55,51,58,61,59,64,63,68,70,69,74],gym:[60,58,63,62,66,69,67,71,72,70,76,79],golf:[44,47,45,49,52,50,55,54,53,58,61,60],football:[56,54,59,60,58,63,65,64,68,66,70,72],baseball:[50,53,52,51,56,58,57,61,60,64,63,67],tennis:[48,46,51,54,53,57,56,60,62,61,65,66],soccer:[58,61,60,62,65,63,67,66,70,72,71,75]};
 const DAY=['Mon','Wed','Sat'],when=i=>`Week ${Math.floor(i/3)+1}, ${DAY[i%3]}`;
-const NOTES={ball:['Corner 3s: cleaner elbow line','Free throws: steadier landing','Corner 3s: switched to low-set leg-drive shots'],gym:['Hammer curls: less swing at the top','Back squats: closer to parallel','Hammer curls: slower lowering']};
+const NOTES={ball:['Corner 3s: cleaner elbow line','Free throws: steadier landing','Corner 3s: switched to low-set leg-drive shots'],gym:['Hammer curls: less swing at the top','Back squats: closer to parallel','Hammer curls: slower lowering'],golf:['Driver: smoother turn','Putting: steadier tempo','Driver: straighter face at impact'],football:['Throws: tighter spiral','40 starts: longer first push','Throws: better step'],baseball:['Hitting: level barrel','Ground balls: glove starts lower','Hitting: earlier load'],tennis:['Serve: higher contact','Forehand: earlier turn','Serve: steadier toss'],soccer:['Shooting: chest over the ball','First touch: softer ankle','Shooting: truer plant foot']};
 function progress(){const d=DATA[S.chart],n=d.length,avg=a=>a.reduce((x,y)=>x+y,0)/a.length,gain=Math.round(avg(d.slice(-3))-avg(d.slice(0,3)));
-  return`<div class="top"><div>${top_('Your form is getting steadier',`Average score in week 4 is ${gain} points above week 1.`)}</div><div class="seg" role="group" aria-label="Sport">${[['ball','Basketball'],['gym','Gym']].map(([k,t])=>`<button data-chart="${k}" aria-pressed="${S.chart===k}">${t}</button>`).join('')}</div></div>
+  return`<div class="top"><div>${top_('Your form is getting steadier',`Average score in week 4 is ${gain} points above week 1.`)}</div><div class="seg" role="group" aria-label="Sport">${Object.entries(SPORTS).map(([k,x])=>[k,x.n]).map(([k,t])=>`<button data-chart="${k}" aria-pressed="${S.chart===k}">${t}</button>`).join('')}</div></div>
   <section class="card"><dl class="stats"><div class="big"><dt>Latest consistency score</dt><dd>${d[n-1]}</dd></div><div><dt>Best</dt><dd>${Math.max(...d)}</dd></div><div><dt>Sessions</dt><dd>${n} in 4 weeks</dd></div></dl>
   <div class="plot" id="plot"><svg id="chart" tabindex="0" role="img" aria-label="Line chart of consistency score over 4 weeks, from ${d[0]} to ${d[n-1]}. Use arrow keys to read each session."></svg><div class="tip" hidden></div></div>
   <p class="note" style="margin-top:10px">Score out of 100: the share of reps that stayed inside your target range. Sample data.</p>
@@ -692,10 +1065,10 @@ addEventListener('resize',drawChart);
 /* ---------------------------------------------------------------- events */
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.tab){S.tab=d.tab;hov=-1;render()}
+  if(d.tab){if(S.max===4)S.chart=S.sport;S.tab=d.tab;hov=-1;render()}
   else if(b.id==='home'){dropClip();S.step=1;S.max=1;S.tab='coach';fresh();render(-1)}
-  else if(d.sport){if(d.sport!==S.sport||S.max===1){S.sport=d.sport;S.max=1;fresh();dropClip()}go(2)}
-  else if(d.go)go(+d.go);
+  else if(d.sport){if(d.sport!==S.sport||S.max===1){Object.assign(S,{sport:d.sport,skill:0,q:'',custom:'',motion:'',other:'',max:1});S.prob=problems()[0][0];fresh();dropClip()}go(2)}
+  else if(d.go){if(+d.go>2&&S.step===2&&!ready())return;go(+d.go)}
   else if(b.id==='demo')analyse();
   else if(b.id==='rm'){dropClip();uploader()}
   else if(b.id==='play'){if(playing){setPlay(false);cancelAnimationFrame(raf)}else playAll()}
@@ -710,9 +1083,25 @@ document.addEventListener('click',e=>{
 });
 $('#pricing').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 view.addEventListener('change',e=>{const t=e.target;
-  if(t.type==='radio'){S[t.name]=t.value;if(t.name==='goal')S.ex=GOALS[t.value].ex[0];fresh();S.max=2;dropClip();const id=t.id;$('.enter',view).innerHTML=VIEWS[2]();$$('.steps button').forEach((b,i)=>b.disabled=i>1);$('#'+id).focus({preventScroll:true})}
+  if(t.name==='skill'){const q=S.q.trim();if(t.value==='custom'){S.custom=q;S.motion=''}else{S.skill=+t.value;S.custom=''}changed('skills',t.id)}
+  else if(t.id==='motion'){S.motion=t.value;changed('skills','motion')}
+  else if(t.name==='prob'){S.prob=t.value;changed('probs',t.value==='other'?'other':t.id)}
   else if(t.id==='file')take(t.files[0])});
-view.addEventListener('input',e=>{if(e.target.id==='scrub'){setPlay(false);cancelAnimationFrame(raf);show(+e.target.value)}});
+// Redraw the intake lists in place, then put focus back where it was.
+function changed(part,id){
+  fresh();S.max=2;dropClip();
+  if(part!=='probs'){const ks=problems().map(x=>x[0]);if(S.prob!=='other'&&!ks.includes(S.prob)||part==='skills'&&S.prob!=='other'&&deep())S.prob=ks[0]||S.prob}
+  $('#skills').innerHTML=skillList();$('#probs').innerHTML=probList();$('#brief').innerHTML=brief();
+  $$('.steps button').forEach((b,i)=>b.disabled=i>1);if(id)$('#'+id)?.focus({preventScroll:true})
+}
+view.addEventListener('input',e=>{
+  if(e.target.id==='q'){S.q=e.target.value;const q=S.q.trim(),hit=found(),ex=hit.find(([,x])=>x[0].toLowerCase()===q.toLowerCase());
+    // An exact name selects itself; text that matches nothing is taken as the person's own exercise.
+    if(ex){S.skill=ex[0];S.custom=''}else if(q&&(!hit.length||S.custom)){S.custom=q;S.motion=''}else if(!q)S.custom='';
+    changed('typed')}
+  if(e.target.id==='other'){S.other=e.target.value;fresh();S.max=2;$('#near').textContent=hurt(S.other)?'':nearText(S.other&&closest(S.other));$('#brief').innerHTML=brief();$$('.steps button').forEach((b,i)=>b.disabled=i>1)}
+if(e.target.id==='scrub'){setPlay(false);cancelAnimationFrame(raf);show(+e.target.value)}});
+view.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.preventDefault();$('#skills input')?.click()}});
 view.addEventListener('submit',e=>{e.preventDefault();const i=$('#say');if(busy)return;send(i.value);i.value=''});
 for(const n of['dragover','dragleave','drop'])document.addEventListener(n,e=>{e.preventDefault();const z=$('#drop');if(!z)return;const inside=z.contains(e.target);z.classList.toggle('over',n==='dragover'&&inside);if(n==='drop'&&inside)take(e.dataTransfer.files[0])});
 view.addEventListener('pointermove',e=>{const s=$('#chart');if(!s||!e.target.closest('#plot'))return;const r=s.getBoundingClientRect();hov=Math.max(0,Math.min(11,Math.round((e.clientX-r.left-34)/(r.width-56)*11)));drawChart()});
@@ -722,7 +1111,7 @@ $$('[data-ticks]').forEach(u=>u.innerHTML=u.dataset.ticks.split('|').map(t=>`<li
 
 /* keep the viewer's place when a hosted copy of the page is updated */
 window.claude?.hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
-const start=d=>{for(const k in S)if(d&&k in d)S[k]=d[k];render(0,false)};
+const start=d=>{if(d?.v===S.v)for(const k in S)if(k in d)S[k]=d[k];render(0,false)};
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
 </script>
